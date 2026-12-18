@@ -178,17 +178,17 @@ function thumbnail(canvas,id,key){
 // Short, separately scored practice files precede the two full project checks.
 const exercises={
  art:[
-  {title:'Find the subject',brief:'In <strong>Layers</strong>, click the eye beside <strong>Paintbrush</strong> to hide it. Leave the blue wall and lettering visible.',
+  {title:'Find the subject',brief:'Hide the <strong>paintbrush</strong> without deleting it. Keep the blue wall and lettering visible.',
    start:{},pass:s=>matches(s.hidden,['brush'])&&!s.at,
    why:'The eye controls visibility. Hiding a layer preserves the artwork so you can bring it back.',
    hint:'Look for the eye on the Paintbrush row. Leave the eyes on for the wall and lettering. You only need the visibility controls here.',
    example:'If you hide the wrong layer, select its crossed-out eye to show it again. Reset the poster to remove any extra adjustment.'},
-  {title:'Explore an unclipped edit',brief:'Select <strong>Paintbrush</strong> and add a Brightness/Contrast adjustment. Set Brightness to <strong>+35</strong> and Contrast to <strong>0</strong>. Leave it unclipped so the wall also changes.',
+  {title:'Explore an unclipped edit',brief:'Brighten the <strong>paintbrush and wall</strong> together with one editable adjustment. Use Brightness <strong>+35</strong> and Contrast <strong>0</strong>. Keep the lettering unchanged.',
    start:{},pass:s=>s.at==='brush'&&!s.clip&&s.b===35&&s.c===0&&s.hidden.length===0,
    why:'An unclipped adjustment reaches the paintbrush and wall below it. The lettering above the adjustment stays the same.',
    hint:'Place Brightness/Contrast directly above Paintbrush. Release the clipping mask. Show all layers, set Brightness to +35, and leave Contrast at 0.',
    example:'From top to bottom, the rows should read Lettering, Brightness/Contrast, Paintbrush, Blue wall. Drag the adjustment row or select it and use Layer → Arrange.'},
-  {title:'Protect the paintbrush',brief:'Move the adjustment directly above <strong>Blue wall</strong> and clip it there. Keep Brightness at <strong>+35</strong> and Contrast at <strong>0</strong>. Only the wall should brighten.',
+  {title:'Protect the paintbrush',brief:'Use the existing adjustment to brighten <strong>only the blue wall</strong>. Keep Brightness at <strong>+35</strong> and Contrast at <strong>0</strong>. Protect the brush and lettering.',
    start:{at:'brush',b:35,pick:'adj'},pass:s=>s.at==='wall'&&s.clip&&s.b===35&&s.c===0&&!s.hidden.length,
    why:'Position determines the target. Clipping keeps the adjustment linked to the single layer below.',
    hint:'Move the adjustment immediately above Blue wall and choose Create Clipping Mask. Keep all eyes on and use +35 and 0.',
@@ -241,7 +241,7 @@ function runExercise(action){
 
 const steps=['Spot the change','Open Mic demo','Art Show','Field Day','Jazz Night','My results','Open Mic challenge','Learn the concepts'];
 const lengthMinutes=[3,5,15,10,15,5,0,7];
-const pathIds=['','','art','field','jazz','','mic',''];
+const pathIds=['','mic','art','field','jazz','','mic',''];
 const criteria=['Brighten the subject','Protect the poster','Keep it editable','Verify the changes'];
 const reviewNames=['Check brightness','Limit the edit','Save with layers','Compare details'];
 
@@ -266,7 +266,7 @@ function validConcepts(v){
  });
  return yes&&v.part<=nextConcept(v);
 }
-function upgrade(v){
+function older(v){
  if(!v||v.version!=='LayerStudio-1')return v;
  v.version='LayerStudio-2';v.concepts=freshConcepts();
  v.demoDone=v.demoPass?.[1]===true&&v.demo===6;
@@ -295,7 +295,7 @@ function activity(id){
   return {work:starting(id),mode:'edit',format:'',answer:[],tries:0,first:null,best:null,last:null,miss:[0,0,0,0]};
 }
 function init(){
-  return {version:'LayerStudio-2',concepts:freshConcepts(),demoDone:false,page:0,diagnostic:{passed:false,tries:0,answer:[],marked:false},
+  return {version:'LayerStudio-2',concepts:freshConcepts(),demoDone:false,walk:walkData(),seen:[],split:37,page:0,diagnostic:{passed:false,tries:0,answer:[],marked:false},
     demo:0,demoPass:[false,false],demoTries:[0,0],demoChoice:[null,null],demoValue:38,
     pre:0,post:0,visitedReport:false,practice:{art:makeExercise('art',0),field:makeExercise('field',0)},
     labs:Object.fromEntries(Object.keys(projects).map(id=>[id,activity(id)]))};
@@ -341,6 +341,10 @@ function validState(v){
   const ans=(x,keys)=>Array.isArray(x)&&x.every(s=>keys.includes(s))&&new Set(x).size===x.length;
   const scored=s=>s===null||(s&&arr(s.passed,4,bool)&&num(s.points,4)&&s.points===s.passed.filter(Boolean).length);
   if(!v||v.version!=='LayerStudio-2'||!validConcepts(v.concepts)||!bool(v.demoDone)||!num(v.page,7)||!demoOrder.includes(v.demo)||!num(v.demoValue,80)||!bool(v.visitedReport)||!num(v.pre,5)||!num(v.post,5))return false;
+  const w=v.walk;
+  if(!w||!num(w.n,8)||!num(w.high,8)||w.n>w.high||!bool(w.error)||!(w.choice===null||num(w.choice,2))||
+    !Number.isInteger(w.b)||Math.abs(w.b)>150||!Number.isInteger(w.c)||w.c< -50||w.c>100||
+    !num(v.split,77)||v.split<15||!Array.isArray(v.seen)||v.seen.length>8||!v.seen.every(n=>num(n,7))||new Set(v.seen).size!==v.seen.length)return false;
   if(!v.diagnostic||!bool(v.diagnostic.passed)||!num(v.diagnostic.tries)||!bool(v.diagnostic.marked)||!ans(v.diagnostic.answer,projects.mic.stack))return false;
   if(!arr(v.demoPass,2,bool)||!arr(v.demoTries,2,n=>num(n))||!arr(v.demoChoice,2,n=>n===null||num(n,2)))return false;
   if(!v.practice||!['art','field'].every(id=>{
@@ -368,9 +372,9 @@ function remember(){
   label.classList.toggle('volatile',!persistent);
 }
 function scoresDone(){
-  return [data.diagnostic.passed,data.demoDone&&data.demoPass[1],...['art','field','jazz'].map(id=>data.labs[id].best?.points===4),data.visitedReport&&data.labs.jazz.best!==null,false,conceptCount()===3];
+  return [data.diagnostic.passed,data.demoDone&&data.demoPass[1]&&data.walk.high===8,...['art','field','jazz'].map(id=>data.labs[id].best?.points===4),data.visitedReport&&data.labs.jazz.best!==null,false,conceptCount()===3];
 }
-function labNow(){const id=pathIds[data.page];return activeExercise(id)||data.labs[id]}
+function labNow(){if(data.page===1)return demoLab();const id=pathIds[data.page];return activeExercise(id)||data.labs[id]}
 function firstIssue(lab){return [2,1,0,3].find(i=>!lab.last.passed[i])}
 
 const $=id=>document.getElementById(id);
@@ -411,55 +415,158 @@ function toast(s){
   $('notice').textContent=s;$('notice').hidden=false;
   clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>$('notice').hidden=true,4300);
 }
-function nav(){
-  const done=scoresDone();
-  const count=done.filter(Boolean).length;
-  $('meter').innerHTML='<b>'+count+' / 7</b> complete<div class="progress"><i style="width:'+count/7*100+'%"></i></div>';
-  $('lessons').innerHTML=sequence.map((i,position)=>{
-    const name=steps[i];
-    const score=i>=2&&i<=4?data.labs[pathIds[i]].best:null;
-    const info=i===7&&data.concepts.clips.some(a=>a.tries)?conceptCount()+'/3 checks':score?scoreText(pathIds[i],score.points)+' best':lengthMinutes[i]+' min';
-    const number=done[i]?icon('check')+'<span class="sr">Complete</span>':position+1;
-    return '<button class="step '+(done[i]?'done':'')+'" data-do="go" data-page="'+i+'" '+(i===data.page?'aria-current="step"':'')+'><span class="number">'+number+'</span><span>'+name+'<small>'+info+'</small></span></button>';
-  }).join('');
-  const list=$('lessons'),active=list.querySelector('[aria-current]');
-  if(active&&list.scrollWidth>list.clientWidth)list.scrollLeft=active.offsetLeft-list.offsetLeft-14;
-}
-function intro(title,sub){
-  return taskBanner(title,sub);
-}
 
-function go(i){
- if(modal.open)modal.close();
- if(!Number.isInteger(i)||i<0||i>7)return;
- if([1,2,3,4,6].includes(i)&&conceptCount()<3){
-   data.concepts.part=nextConcept();
-   data.page=7;show(true);
-   toast('Finish the three concept checks to open the demo and editing projects. Your work is saved.');return;
+let home=true;
+const gated=i=>[1,2,3,4,6].includes(i)&&conceptCount()<3;
+const doneCount=()=>sequence.filter(i=>scoresDone()[i]).length;
+function walkData(n=0){return {n,high:n,b:0,c:0,choice:null,error:false}}
+function upgrade(v){
+ if(!v||typeof v!=='object')return v;
+ const a=older(v);
+ if(a.version!=='LayerStudio-2')return a;
+ if(!a.walk)a.walk=walkData(a.demoDone&&a.demoPass?.[1]?8:({2:3,3:4,4:6,5:7,6:8}[a.demo]||0));
+ if(!a.seen){
+  const old=[];
+  if(a.diagnostic?.tries||a.diagnostic?.answer?.length)old.push(0);
+  if(a.concepts?.clips?.some(c=>c.tries||c.seconds))old.push(7);
+  if(a.walk.high)old.push(1);
+  for(const i of [2,3,4,6]){
+   const id=pathIds[i],l=a.labs?.[id],d=a.practice?.[id];
+   if(l?.tries||d?.index||d?.misses||d?.response||l?.mode==='compare'||l?.work&&JSON.stringify(l.work)!==JSON.stringify(starting(id)))old.push(i);
+  }
+  if(a.page!==0||old.length)old.push(a.page);
+  a.seen=[...new Set(old)];
  }
- data.page=i;if(i===5)data.visitedReport=true;
+ if(!a.labs?.jazz?.best)a.visitedReport=false;
+ if(a.walk?.high===8&&a.demoPass?.[1])a.demoDone=true;
+ if(a.split===undefined)a.split=37;
+ return a;
+}
+function nav(){
+ const n=doneCount();
+ $('meter').innerHTML=`<div class="progress-line">Course progress <b>${n} / 7 complete</b></div><div class="progress" role="progressbar" aria-label="Completed sections" aria-valuemin="0" aria-valuemax="7" aria-valuenow="${n}"><i style="width:${100*n/7}%"></i></div>`;
+}
+function welcome(){
+ home=true;player?.pause();stopLesson();closeMenus();if(modal.open)modal.close();
+ document.body.classList.remove('on-artboard');document.body.classList.add('at-home');
+ $('appMenu').replaceChildren();$('resetProject').disabled=true;
+ const started=data.seen.length>0,phase=data.page===1?` · ${data.walk.n===8?'Demo complete':'Step '+(data.walk.n+1)+' of 8'}`:data.page===7?' · '+lessonNames[data.concepts.part]+' · '+timeLabel(currentClip().seconds):'';
+ main.className='welcome';
+ main.innerHTML=`<div class="welcome-wrap"><section class="hero">
+ <div class="intro-copy"><div class="kicker">Welcome to Layer Logic Studio</div>
+ <h1>Fix the Subject,<br><span>Not the Background</span></h1>
+ <div class="hero-meta"><span>${icon('clock')}About 60 minutes</span><span>${icon('layers')}7 sections</span><span>No Photoshop required</span></div>
+ <div class="goal-copy"><h2>Your goal</h2><p>Use a clipped Brightness/Contrast adjustment to brighten one subject while keeping the rest of the poster unchanged.</p></div>
+ <div class="goals"><h2>Success criteria <small>Jazz Night &nbsp;·&nbsp; 25 points each</small></h2>
+ <ul><li>${icon('sun')}Match the requested brightness and contrast.</li><li>${icon('clip')}Clip the edit to the subject and protect the background.</li>
+ <li>${icon('layers')}Choose a copy that keeps the adjustment editable.</li><li>${icon('compare')}Compare both posters and identify every change.</li></ul>
+ <p>Meet all four in one attempt for 100/100. You can retry.</p></div>
+ <div class="start-actions">${button('begin',started?'Resume '+steps[data.page]:'Start course','primary','arrow')}${button('load','Load progress','file-btn','folder')}</div>
+ ${started?`<p class="saved-caption">${doneCount()} of 7 sections complete${phase}</p>`:''}
+ </div><div class="hero-print">
+ <div class="prints"><canvas width="640" height="840" id="backPrint" aria-hidden="true"></canvas>
+ <canvas width="640" height="840" id="frontPrint" role="img" aria-label="Open Mic poster"></canvas></div>
+ <button class="preview" data-do="preview" aria-pressed="true" aria-label="Preview microphone brightness">${icon('eye')}Microphone <b id="amount">+60</b><i></i></button>
+ <p>Toggle the edit. Watch the microphone and curtain.</p></div></section>
+ <section class="tips">${[
+ ['save','Save &amp; pause',persistent?'Your browser saves automatically. Choose <b>Save &amp; resume → Pause lesson</b> to stop.':'Automatic saving is unavailable. Choose <b>Save &amp; resume → Save progress file</b> before leaving.'],
+ ['folder','Pick up where you left off','Choose <b>Resume</b> in this browser. To switch devices, save a progress file first, then choose <b>Load progress</b>.'],
+ ['reset','Start again','Choose <b>Save &amp; resume → Start a fresh session</b> to clear this browser’s work. Save a progress file first to keep it.']
+ ].map(([sym,title,body])=>`<div>${icon(sym)}<div><h2>${title}</h2><p>${body}</p></div></div>`).join('')}</section></div>`;
+ paint($('backPrint'),'jazz',{...original(),at:'sax',clip:true,b:25});preview(true);
+ main.focus({preventScroll:true});window.scrollTo(0,0);
+}
+function preview(on){
+ main.querySelector('.preview').setAttribute('aria-pressed',on);$('amount').textContent=on?'+60':'0';
+ paint($('frontPrint'),'mic',on?{...original(),at:'mic',clip:true,b:60}:original());
+ $('frontPrint').setAttribute('aria-label',on?'Open Mic with a brighter microphone and unchanged curtain':'Original Open Mic poster');
+}
+function go(i){
+ if(!Number.isInteger(i)||i<0||i>7)return;
+ if(modal.open)modal.close();
+ if(gated(i)){i=7;data.concepts.part=nextConcept();toast('Pass all three concept checks to unlock the demo and editing projects.')}
+ if(i!==data.page&&(data.page===1||i===1))clearHistory('mic');
+ data.page=i;if(i===5&&data.labs.jazz.best)data.visitedReport=true;
  show(true);
 }
 function show(top=false){
-  returnCourseNav();stopLesson();closeMenus();
-  remember();nav();
-  if(data.page===0)spot();
-  else if(data.page===7)conceptScreen();
-  else if(data.page===1)model();
-  else if(data.page===5)report();
-  else{
-    const id=pathIds[data.page],l=labNow();
-    if(l.mode==='edit')editor(id,l);
-    else if(l.mode==='compare')comparison(id,l);
-    else result(id,l);
-  }
-  if(data.page===7){main.className='concept-view';buildMenuBar();mountVideo()}else finishWorkspace();
-  activateShell();
-  if(top){
-    main.focus({preventScroll:true});
-    window.scrollTo(0,0);
-  }
+ for(const el of main.querySelectorAll('[data-scroll]'))scrolls.set(el.dataset.scroll,el.scrollTop);
+ stopLesson();closeMenus();home=false;
+ document.body.classList.remove('at-home','on-artboard');
+ if(!data.seen.includes(data.page))data.seen.push(data.page);
+ remember();
+ if(data.page===0)spot();
+ else if(data.page===7)conceptScreen();
+ else if(data.page===1)model();
+ else if(data.page===5)report();
+ else{
+  const id=currentId(),l=labNow();
+  if(l.mode==='edit')editor(id,l);else if(l.mode==='compare')comparison(id,l);else result(id,l);
+ }
+ if(data.page===7){main.className='concept-view';buildMenuBar()}else finishWorkspace();
+ activateShell();nav();
+ if(data.page===7)mountVideo();
+ if(top){main.focus({preventScroll:true});window.scrollTo(0,0)}
+ if(data.page===1)highlight();
 }
+const sectionBrief=['Compare the two Open Mic posters. Identify every part that got brighter.','Follow the gold outline in the workspace. Complete each action to reveal the next step.','Complete three exercises. Then edit the Art Show poster independently.','Repair two practice edits. Then fix a poster with an adjustment on the wrong layer.','Complete one independent edit. Each check earns 25 points.','Review your best complete Jazz Night attempt and decide what to practice next.','','Use the videos or study notes. Each check unlocks the next concept.'];
+function detailsFor(i){
+ const a=data.diagnostic,w=data.walk,j=data.labs.jazz,seen=data.seen.includes(i);
+ const row=(label,done,doing=false,miss=false)=>[label,done?'Complete':miss?'Try again':doing?'In progress':'To do'];
+ if(i===0)return [row('Select the areas that got brighter',a.passed||a.answer.length>0,seen),row('Check your comparison',a.passed,false,a.marked&&!a.passed)];
+ if(i===7)return lessonNames.map((t,k)=>{
+   const c=data.concepts.clips[k];return row(t+' · check '+(k+1),c.mode==='pass',c.seconds>0||c.mode==='ask'||seen&&data.concepts.part===k,c.mode==='miss');
+ });
+ if(i===1)return guide.map(([name],k)=>row(name,k<w.high,seen&&w.n===k,k===4&&w.n===4&&w.error));
+ if(i===5)return [row('Submit a Jazz Night attempt',!!j.best),row('Review your score and next steps',!!j.best&&data.visitedReport)];
+ const id=pathIds[i],l=data.labs[id],d=data.practice[id];
+ const parts=(exercises[id]||[]).map((part,k)=>row(part.title,k<d.index||k===d.index&&d.response===true,seen&&k===d.index,k===d.index&&d.response===false));
+ const started=!activeExercise(id)&&seen;
+ const scored=l.best?.points===4?l.best:l.mode==='result'?l.last:null;
+ const edited=l.mode==='compare';
+ for(const [k,t] of ['Match the requested settings','Limit the effect to the subject','Choose an editable copy','Compare both posters and submit'].entries()){
+   const item=row(t,scored?.passed[k],started&&(k<2||edited),scored&&!scored.passed[k]);
+   if(started&&!scored&&k<2&&(edited||l.work.at&&(k===0?l.work.b!==0:l.work.clip)))item[1]='Edited';
+   if(!scored&&k===2&&edited)item[1]='Answered';
+   parts.push(item);
+ }
+ return parts;
+}
+function statusFor(i){
+ if(scoresDone()[i])return 'Complete';
+ if(gated(i))return 'Locked';
+ if(i===5&&!data.labs.jazz.best)return 'Awaiting score';
+ if(data.labs[pathIds[i]]?.mode==='result'&&i!==1)return 'Needs review';
+ return data.seen.includes(i)||detailsFor(i).some(a=>a[1]!=='To do')?'In progress':'Not started';
+}
+function openJourney(){
+ const n=doneCount(),sel=sequence.includes(data.page)?data.page:5;
+ openDialog('Course sections',`<div class="map-meter"><b>${n} / 7 complete</b><div class="progress"><i style="width:${100*n/7}%"></i></div>About 60 min</div>
+ <div class="section-map"><div class="section-index">${sequence.map((i,k)=>{
+  const s=statusFor(i);
+  return `<button class="map-link ${s==='Complete'?'met':''}" data-do="inspect" data-part="${i}" aria-pressed="${sel===i}" aria-controls="mapDetails"><span class="badge">${s==='Complete'?icon('check'):k+1}</span><span><b>${steps[i]}</b><small>${s}${data.seen.length&&data.page===i?' · Current':''}</small></span><span class="duration">${lengthMinutes[i]} min</span></button>`;
+ }).join('')}</div><div id="mapDetails" aria-live="polite"></div></div>
+ <div class="map-footer">${button('welcome','Welcome screen','text-link','back')}${button('close','Close','secondary')}</div>`);
+ modal.classList.add('map-dialog');inspectPart(sel);
+}
+function inspectPart(i){
+ const status=statusFor(i),locked=gated(i),best=i>=2&&i<=4?data.labs[pathIds[i]].best:null;
+ const dest=locked?7:i===5&&!data.labs.jazz.best?(conceptCount()<3?7:4):i;
+ const action=locked?'Continue concepts':i===5&&!data.labs.jazz.best?'Go to '+steps[dest]:i===5?'View results':status==='Complete'?'Review section':status==='Needs review'?'Review feedback':status==='In progress'?'Resume section':'Start section';
+ modal.querySelectorAll('.map-link').forEach(el=>el.setAttribute('aria-pressed',+el.dataset.part===i));
+ $('mapDetails').innerHTML=`<div class="map-status">Section ${sequence.indexOf(i)+1} · ${status}</div><h3>${steps[i]}</h3><p>${sectionBrief[i]}</p>
+ <ol>${detailsFor(i).map(([t,s],k)=>{
+ const done=s==='Complete',body=`<span class="badge">${done?icon('check'):k+1}</span><span>${t}</span><small>${s}</small>`;
+ return `<li class="${done?'met':s!=='To do'?'partial':''}">${i===7&&k<=nextConcept()?button('chapter',body,'jump-chapter','',`data-part="${k}"`):'<div>'+body+'</div>'}</li>`;
+ }).join('')}</ol>
+ ${locked?'<p class="map-info">Pass all three concept checks to unlock this section.</p>':best?`<p class="map-info">Best attempt <b>${scoreText(pathIds[i],best.points)}</b>${best.points<4?' · Meet all four checks together.':''}</p>`:i>=2&&i<=4?'<p class="map-info">You’ll see all four scores after submitting your comparison.</p>':''}
+ ${button('mapGo',action,'primary wide','arrow',`data-page="${dest}"`)}
+ ${i===1&&data.walk.high&&!locked?button('replay','Replay guided demo','secondary wide','reset'):''}`;
+ if(innerWidth<700)$('mapDetails').scrollIntoView({block:'nearest'});
+}
+
+
+function intro(title,sub){return taskBanner(title,sub)}
 function imageTag(label,ref){
  return '<canvas class="art" width="640" height="840" id="'+ref+'" role="img" aria-label="'+label+'"></canvas>';
 }
@@ -522,63 +629,120 @@ function layerOrder(id,s){
  return stack;
 }
 function thumbs(id){main.querySelectorAll('[data-thumb]').forEach(c=>thumbnail(c,id,c.dataset.thumb))}
-function demoState(n){
- const s=original();s.pick='mic';
- if(n>=1){s.at='mic';s.pick='adj';s.b=n===1?0:data.demoValue}
- s.clip=n>=4;
- if(n===5)s.hidden=['adj'];
- return s;
+
+const guide=[
+ ['Select the microphone','In <strong>Layers</strong>, select the <strong>Microphone</strong> row. Our next adjustment will go directly above the subject.','[data-layer=mic] .pick'],
+ ['Open Adjustments','Select the <strong>Adjustments</strong> tab beside Properties and History. Look for the icons under Single adjustments.','[data-cmd=tab][data-name=Adjustments]'],
+ ['Add a brightness adjustment','Click the <strong>Brightness/Contrast</strong> sun icon. A separate layer keeps the original artwork editable.','.adj-cell:enabled'],
+ ['Set the brightness','In <strong>Properties</strong>, set Brightness to <strong>30</strong>. Leave Contrast at <strong>0</strong>. Choose <strong>Check values</strong> or press Enter.','#bNumber'],
+ ['Predict the clipping target','The microphone and curtain both got brighter. Which layer should be directly below the clipped adjustment if only the microphone should brighten?','#predictOptions'],
+ ['Create a clipping mask','Right-click the highlighted <strong>Brightness/Contrast</strong> row. Choose <strong>Create Clipping Mask</strong>. You can also use the row’s three-dot menu or Shift+F10.','[data-layer=adj]'],
+ ['Hide the adjustment','The bent arrow points to Microphone. Click the <strong>eye</strong> on the Brightness/Contrast row to hide the effect. Watch the microphone.','[data-do=visibility][data-key=adj]'],
+ ['Restore the adjustment','Click the <strong>empty eye box</strong> on that same row to restore the edit. Look at the curtain as you switch the effect back on.','[data-do=visibility][data-key=adj]']
+];
+function demoState(){return {...original(),at:'mic',pick:'adj',clip:true,b:30}}
+function demoLab(){
+ const {n,b,c}=data.walk;
+ return {mode:'edit',work:{...original(),pick:n===0?'type':n<=2?'mic':'adj',at:n>=3?'mic':null,b:n===3?b:n>=4?30:0,c:n===3?c:0,clip:n>=6,hidden:n===7?['adj']:[]}};
 }
-const demoPrompts=[
- 'Find the highlighted <strong>Microphone</strong> row in the Layers panel. Choose <strong>Add adjustment</strong> to see where the new layer appears.',
- 'Look at the layers below Brightness/Contrast. Predict which parts will get brighter, then choose <strong>Check answer</strong>.',
- 'Move the <strong>Brightness</strong> slider. Watch the microphone and the curtain, then choose <strong>Continue</strong>.',
- 'Choose the layer that should receive the edit. Check your answer, then choose <strong>Apply clip</strong>.',
- 'Move the <strong>Brightness</strong> slider again. Look for an area that now stays the same. Choose <strong>Hide adjustment</strong>.',
- 'Compare the original microphone and curtain. Choose <strong>Show adjustment</strong> to bring back the edit.',
- 'Check the clipping arrow in Layers. Choose <strong>Start Art Show</strong> to practice editing your own poster.'
-];
-const scenes=[
- ['Find the subject','Each row controls one piece of the poster. The eye shows whether it is visible. The selected microphone tells the editor where the new adjustment should go.'],
- ['Add an adjustment','Brightness/Contrast now sits above Microphone. You can change its settings and keep the original artwork.'],
- ['Try a global edit','Move the Brightness slider. The microphone and the curtain both change. An unclipped adjustment reaches every visible layer below it. The lettering sits above it.'],
- ['Choose the target','A clipping mask limits this adjustment to the layer directly below it. Check the layer order.'],
- ['Limit the edit','The bent arrow shows a clip to the microphone. Move the slider again. Only the microphone changes this time. In a project, right-click the adjustment and choose Create Clipping Mask.'],
- ['Check the original','The adjustment eye is off. The original microphone returns. Compare the folds in the curtain. They look the same with the adjustment on and off.'],
- ['Keep the layers','The eye is back on. A layered project preserves the original artwork. This keeps the adjustment editable. A flat copy combines everything into one picture. Next, apply the same idea to the Art Show poster.']
-];
-const questions=[
- ['If you raise Brightness now, what changes?',['Only the microphone','The microphone and curtain','Every layer, including the letters'],1,'The adjustment reaches both layers below it. The lettering sits above it.','Read down from Brightness/Contrast. Count the visible layers underneath it, then try again.'],
- ['Which layer belongs directly below the adjustment if only the microphone should brighten?',['Curtain','Lettering','Microphone'],2,'The microphone is the requested subject. The arrow will point to that layer.','Choose the layer containing the object the client wants to brighten.']
-];
+function walkNext(delta=1){
+ const w=data.walk;
+ w.error=false;w.choice=null;w.n=Math.max(0,Math.min(8,w.n+delta));
+ if(w.n===3&&delta===1)w.c=w.b=0;
+ w.high=Math.max(w.high,w.n);
+ if(w.n===8){data.demoDone=true;data.demoPass[1]=true}
+ show(true);announce(w.n===8?'Open Mic complete. Start Art Show.':`Step ${w.n+1}. ${guide[w.n][0]}`);
+}
+function walkNote(t){
+ if($('walkNote')){$('walkNote').textContent=t;$('walkNote').hidden=false}
+ announce(t);
+}
+function walkCheck(){
+ const w=data.walk;
+ if(w.n===3){
+  if(!$('bNumber').value||!$('cNumber').value||w.b!==30||w.c!==0){
+    walkNote('Set Brightness to +30 and Contrast to 0. Then check your values again.');highlight();return;
+  }
+ }else if(w.n===4){
+  if(w.choice===null)return walkNote('Choose the layer you want to brighten.');
+  data.demoTries[1]++;data.demoChoice[1]=w.choice;
+  if(w.choice!==2){w.error=true;remember();walkNote('Try again. Pick the layer containing the subject. The curtain should keep its original brightness.');highlight();return}
+  data.demoPass[1]=true;
+ }else return;
+ walkNext();
+}
 function model(){
- const n=data.demo,s=demoState(n),qi=n===3?1:-1;
- const [title,copy]=scenes[n];
- const stack='<div><div class="stack-title">Layers</div><div class="demo-stack">'+layerOrder('mic',s).map(k=>passiveLayer('mic',k,s)).join('')+'</div></div>';
- let quiz='';
- if(qi!==-1){
-   const [text,opts,right,yay,tryAgain]=questions[qi],selected=data.demoChoice[qi];
-   quiz='<p><b>'+text+'</b></p><div class="options">'+opts.map((t,i)=>option(t,i,selected===i,'radio','prediction')).join('')+'</div>';
-   if(selected!==null)quiz+=feedback(selected===right,selected===right?'1/1 · Correct':'0/1 · Try again',selected===right?yay:tryAgain);
+ const w=data.walk,n=w.n,last=n===8;
+ Object.assign(desktop,{tab:n===2?'Adjustments':'Properties',panels:true,layers:true});
+ Object.assign(deskState,{props:false,layers:false,single:false,presets:true,list:false});
+ editor('mic',demoLab());
+ const task=$('assignment');
+ task.querySelector('.brief-label').innerHTML=`<b>${last?'Demo complete':'Guided demo'}</b><span>Open Mic · ${last?'8 of 8':`Step ${n+1} of 8`}</span>`;
+ task.querySelector('h1').textContent=last?'Only the microphone changed':guide[n][0];
+ task.querySelector('p').innerHTML=last?'The curtain and lettering stayed the same. A <strong>layered project</strong> keeps this adjustment editable. A flat image combines the effect and artwork. Try the next poster without highlights.':guide[n][1];
+ const quiz=n===4?`<fieldset id="predictOptions"><legend class="sr">Select the clipping target</legend>${['Curtain','Lettering','Microphone'].map((s,k)=>option(s,k,w.choice===k,'radio','prediction')).join('')}</fieldset>`:'';
+ const cta=last?button('go','Start Art Show','primary','arrow','data-page="2"'):n===3||n===4?button('walkCheck',n===3?'Check values':'Check answer','primary','check'):'';
+ $('primaryTask').innerHTML=quiz+`<div id="walkNote" role="status" ${w.error?'':'hidden'}>${w.error?'Try again. Which layer contains the subject?':''}</div>`+cta;
+ task.insertAdjacentHTML('beforeend',`<div class="walk-actions">${n?button('walkBack','Back one step','small-back','back'):''}${last?button('replay','Replay demo','','reset'):button('locate','Show me where','','target')}</div>`);
+ main.querySelectorAll('.selectable').forEach(el=>el.draggable=false);
+}
+function highlight(focus=false){
+ if(home||data.page!==1)return;
+ document.querySelectorAll('.guide-glow').forEach(e=>e.classList.remove('guide-glow'));
+ const w=data.walk,n=w.n;
+ if(n>=8)return;
+ let sel=guide[n][2];
+ if(n===3&&w.b===30)sel=w.c?'#cNumber':'[data-do=walkCheck]';
+ if(n===4&&w.choice!==null&&!w.error)sel='[data-do=walkCheck]';
+ if(n===5&&menuLayer.querySelector('[data-cmd=clip]:enabled'))sel='#menuLayer [data-cmd=clip]:enabled';
+ const target=document.querySelector(sel);if(!target)return;
+ target.classList.add('guide-glow');
+ if(focus)(target.matches('button,input')?target:target.querySelector('.pick,input'))?.focus({preventScroll:true});
+ keepVisible(target,target.closest('.layer-scroll,.property-content'));
+ if(focus||target.closest('#menuLayer'))target.scrollIntoView({block:'nearest',inline:'nearest'});
+}
+function walkCommand(cmd,d={}){
+ if(home||data.page!==1)return false;
+ const n=data.walk.n;
+ if(['journey','help','rubric','shortcuts','directions','print','report','progress','load','tool','railWide','optionsToggle','toolsToggle','zoomIn','zoomOut','fit','actual','doubleZoom','resetPanels','openMenu','submenu','psMenu'].includes(cmd))return false;
+ closeMenus();
+ if(cmd==='reset'){
+   openDialog('Restart Open Mic?','<p>Return to the first step of the guided demo. Completed work and scores stay saved.</p><div class="modal-actions">'+button('close','Cancel','secondary')+button('replay','Restart demo')+'</div>');return true
  }
- const canGo=qi===-1||data.demoPass[qi];
- const prompt=qi===-1||!canGo?demoPrompts[n]:qi===0?'You predicted which layers will change. Choose <strong>Continue</strong> to test your prediction with the slider.':'You identified the microphone. Choose <strong>Apply clip</strong> to limit the adjustment to that layer.';
- main.innerHTML=intro('Open Mic demo',prompt)+
- '<div class="stage-main"><div class="stage"><div class="stage-head">Open Mic'+tool('zoom','Enlarge demonstration','zoom','data-ref="demoCanvas"')+'</div><div class="single-wrap">'+imageTag('Open Mic edit during '+title,'demoCanvas')+'</div><div class="stage-note">'+icon('eye')+['Original poster','New adjustment at 0','Unclipped edit','Unclipped edit','Clipped to microphone','Adjustment hidden','Adjustment visible'][n]+'</div></div>'+
- '<div class="panel demo"><div class="between"><h2>'+title+'</h2>'+button('replay','Replay','text-link','reset')+'</div><p class="demo-caption">'+copy+'</p>'+stack+
- ([2,4].includes(n)?range('demoValue','Brightness',s.b,0,80):'')+quiz+
- '<div class="bar">'+button('demoPrev','Back','secondary small-btn','',' '+(!n?'disabled':''))+
- (canGo?button('demoNext',n===6?'Start Art Show':n===0?'Add adjustment':n===3?'Apply clip':n===4?'Hide adjustment':n===5?'Show adjustment':'Continue','primary small-btn','arrow'):button('predict','Check answer','primary small-btn'))+'</div></div></div>';
- thumbs('mic');paint($('demoCanvas'),'mic',s);
- if(qi>=0&&data.demoPass[qi])main.querySelectorAll('input[name=prediction]').forEach(x=>x.disabled=true);
+ if((n===0&&cmd==='pickLayer'&&d.key==='mic')||
+    (n===1&&(cmd==='tab'&&d.name==='Adjustments'||cmd==='panelWindow'&&d.name==='adj'))||
+    n===2&&cmd==='add'||n===5&&cmd==='clip'||
+    [6,7].includes(n)&&cmd==='visibility'&&(!d.key||d.key==='adj')){
+    walkNext();return true;
+ }
+ if(n===5&&cmd==='layerContext'&&d.key==='adj'){openLayerContext(main.querySelector('[data-layer=adj]'));return true}
+ walkNote(n>=8?'Choose Start Art Show or Replay demo.':'Follow the gold outline. Choose “Show me where” to find the current control.');
+ highlight();return true;
 }
-function predict(){
- const choice=main.querySelector('input[name=prediction]:checked');
- if(!choice)return toast('Choose an answer before checking.');
- const i=data.demo===1?0:1;
- data.demoChoice[i]=Number(choice.value);data.demoTries[i]++;data.demoPass[i]=data.demoChoice[i]===questions[i][2];
- show();focusFeedback();
+function saveProject(){
+ if(data.page===1)return highlight(true);
+ const l=labNow(),id=currentId(),final=id==='jazz';
+ const lines={art:'The art club may ask you to dim the brush tomorrow.',field:'The coach may want to change the runner’s brightness tomorrow.',jazz:'The client may ask you to revise the saxophone’s brightness tomorrow.',mic:'The club may ask you to adjust the microphone again tomorrow.'};
+ const options=[['layers','Layered project','Keep the adjustment and artwork on separate layers.'],['flat','Flat image','Combine everything into one image.']];
+ if(final||id==='art')options.reverse();
+ openDialog('Which copy keeps the edit adjustable?',`<div class="format-tag">${projects[id].name} · Knowledge check 3 of 4${final?' · 25 points':''}</div><p>${lines[id]} Which copy lets you reopen the <b>same Brightness slider</b>?</p>
+ <fieldset class="format-options"><legend class="sr">Choose one copy</legend>${options.map(([v,t,s])=>`<label class="format-card"><input type="radio" name="format" value="${v}" ${l.format===v?'checked':''}><span><b>${t}</b><small>${s}</small></span></label>`).join('')}</fieldset>
+ <p class="sim-note">This is a simulated choice. No image file will be saved to your device.${final?' You’ll get feedback after the comparison.':''}</p>
+ <div id="formatError" role="status"></div><div class="modal-actions">${button('close','Back to edit','secondary')}${button('compare',final?'Continue to comparison':'Check answer','primary','arrow')}</div>`);
 }
+function saveCopy(){
+ const choice=modal.querySelector('[name=format]:checked'),note=$('formatError');
+ if(!choice){note.textContent='Select one answer before continuing.';return}
+ const l=labNow();
+ if(currentId()!=='jazz'&&!note.classList.contains('correct')){
+   if(choice.value==='flat'){note.textContent='Try again. A flat image combines the effect with the artwork. Which option keeps them separate?';return}
+   note.textContent='Correct. A layered project preserves the controls. Check that your edit has a separate adjustment layer.';
+   note.className='correct';modal.querySelector('[data-do=compare]').innerHTML='Compare posters'+icon('arrow');
+   modal.querySelectorAll('[name=format]').forEach(e=>e.disabled=true);return;
+ }
+ l.format=choice.value;l.mode='compare';l.answer=[];modal.close();show(true);
+}
+
 
 const journal=Object.fromEntries(Object.keys(projects).map(id=>[id,{past:[],future:[]}]));
 let showOriginal=false;
@@ -589,45 +753,36 @@ function range(id,label,value,min=-100,max=100){
 }
 function summary(id){
  return {
-  art:'Brighten only the <strong>paintbrush</strong> using a clipped adjustment. Set Brightness to <strong>+20</strong> and Contrast to <strong>0</strong>. Save an editable project.',
+  art:'Brighten only the <strong>paintbrush</strong> using a clipped adjustment. Set Brightness to <strong>+20</strong> and Contrast to <strong>0</strong>. Choose a copy you can revise later.',
   field:'The trophy is brighter by mistake. Repair the clip so only the <strong>runner</strong> brightens. Use Brightness <strong>+15</strong> and Contrast <strong>0</strong>. Keep the edit reversible.',
-  jazz:'Brighten only the <strong>saxophone</strong> with a clipped adjustment. Set Brightness to <strong>+25</strong> and Contrast to <strong>0</strong>. Save an editable project and verify the changes.',
+  jazz:'Brighten only the <strong>saxophone</strong> with a clipped adjustment. Set Brightness to <strong>+25</strong> and Contrast to <strong>0</strong>. Choose an editable copy and verify the changes.',
   mic:'Brighten only the <strong>microphone</strong> with a clipped adjustment. Use Brightness <strong>+30</strong> and Contrast <strong>0</strong>. Keep all layers editable.'
  }[id];
 }
-function guidance(id,s){
- const p=projects[id];
- if(s.hidden.length)return 'Show the hidden layers with the eye buttons in Layers.';
- if(!s.at)return s.pick!==p.target?'Select Paintbrush in Layers or click the brush with the Move tool.':'Choose Layer → New Adjustment Layer → Brightness/Contrast.';
- if(s.at!==p.target)return 'Move Brightness/Contrast directly above Paintbrush. Drag the row or use Layer → Arrange.';
- if(s.b!==p.amount||s.c!==0)return 'In Properties, type +'+p.amount+' for Brightness and 0 for Contrast.';
- if(!s.clip)return 'Right-click Brightness/Contrast and choose Create Clipping Mask.';
- return 'Toggle Original to check the wall. Then choose Save & compare and keep your layers.';
-}
+
 function historyPanel(id){
  const {past,future}=journal[id];
  const actions=['Open poster',...past.map(m=>m.label),...future.slice().reverse().map(m=>m.label)];
  return '<div class="history-list">'+actions.map((txt,i)=>'<button data-cmd="history" data-index="'+i+'" aria-pressed="'+(past.length===i)+'">'+icon(i===0?'folder':'history')+txt+'</button>').join('')+'</div>';
 }
 function projectAction(id,l,drill){
- if(!drill)return button('saveProject','Save & compare','primary','arrow');
+ if(!drill)return button('saveProject','Check editability','primary','arrow');
  if(l.response!==true)return button('checkDrill',l.response===false?'Check again':'Check work','primary','check');
  const last=l.index===exercises[id].length-1;
  return button('nextDrill',last?'Open '+projects[id].name:'Next exercise','primary','arrow');
 }
 function editor(id,l){
- const s=l.work,p=projects[id],drill=activeExercise(id),guided=id==='art'&&!drill;
+ const s=l.work,p=projects[id],drill=activeExercise(id);
  showOriginal=false;
  const heading=drill?exercises[id][l.index].title:id==='mic'?'Bonus · Open Mic':p.name;
  const ready=drill?.response===true;
  const next=drill&&l.index===exercises[id].length-1?'Choose <strong>Open '+p.name+'</strong> to apply the skills you practiced to a full poster.':'Choose <strong>Next exercise</strong> to continue with a fresh copy of the poster.';
  const summaryText=ready?next:drill?exercises[id][l.index].brief:summary(id);
  const action=projectAction(id,l,drill);
- const hint=guided?'<div class="coach"><strong>Next move</strong><span id="guideText">'+guidance(id,s)+'</span></div>':'';
- const panels=(desktop.layers?layerPanel(id,s):'')+(desktop.panels?dockPanel(id,s):'');
+ const panels=panelSet(id,s);
  const dock=panels?'<div class="panel dock">'+panels+'</div>':'';
  const feedbackPanel=drill?exerciseGuide(id,l):'';
- main.innerHTML=taskBanner(heading,summaryText,action)+feedbackPanel+hint+
+ main.innerHTML=taskBanner(heading,summaryText,action)+feedbackPanel+
   '<div class="stage-main"><div class="stage"><div class="stage-head"><span id="previewTitle">'+p.name+' · Your edit</span><div class="tools">'+button('original','Original','','compare','aria-pressed="false"')+tool('zoom','Enlarge poster','zoom','data-ref="editing"')+'</div></div><div class="single-wrap">'+imageTag('Live '+p.name+' poster','editing')+'</div></div>'+dock+'</div>';
  thumbs(id);paint($('editing'),id,s);
  const current=main.querySelector('.history-list [aria-pressed=true]');
@@ -644,6 +799,7 @@ function invalidate(l){
  if('response' in l)l.response=null;
 }
 function mutate(fn,focus,label='Edit layer'){
+ if(data.page===1)return;
  const id=pathIds[data.page],lab=labNow();
  snap(id,label);fn(lab.work);invalidate(lab);slidingKey='';show();
  if(focus)main.querySelector(focus)?.focus({preventScroll:true});
@@ -683,10 +839,12 @@ function changeValue(input,commit){
  const other=$(key+(input.type==='number'?'Slider':'Number'));
  if(commit||input.type==='range')input.value=parsed;
  if(other)other.value=parsed;
- if(key==='demoValue'){
-   data.demoValue=parsed;paint($('demoCanvas'),'mic',demoState(data.demo));
-   const label=main.querySelector('.demo-stack .mini');
-   if(label)label.textContent='+'+parsed;
+ if(data.page===1){
+   if(data.walk.n!==3){input.value=data.walk[key]??0;if(other)other.value=input.value;return}
+   data.walk[key]=parsed;
+   paint($('editing'),'mic',demoLab().work);
+   if($('walkNote'))$('walkNote').hidden=true;
+   highlight();
  }else{
    const id=pathIds[data.page],l=labNow();
    if(slidingKey!==key&&l.work[key]!==parsed){snap(id,key==='b'?'Change brightness':'Change contrast');slidingKey=key}
@@ -695,32 +853,19 @@ function changeValue(input,commit){
      l.work[key]=parsed;invalidate(l);
      if(activeExercise(id)){
        main.querySelector('.drill-message')?.remove();
-       $('assignment').querySelector('.brief-label b').textContent='Your task';
+       $('assignment').querySelector('.brief-label b').textContent='Project brief';
        $('assignment').querySelector('p').innerHTML=exercises[id][l.index].brief;
        $('primaryTask').innerHTML=projectAction(id,l,true);
      }
    }
    paint($('editing'),id,l.work);
-   if($('guideText'))$('guideText').textContent=guidance(id,l.work);
    syncHistoryControls();
  }
  if(commit)slidingKey='';
  remember();
 }
 
-function saveProject(){
- const l=labNow();
- openDialog('Save a project copy','<p>Choose a format for your comparison. Your working poster stays available for revisions.</p>'+
- ['layers','flat'].map((v,i)=>'<label class="format-card"><input type="radio" name="format" value="'+v+'" '+(l.format===v?'checked':'')+'><span><b>'+(i?'Flat image':'Layered project')+'</b><small>'+(i?'Combine the artwork into a single picture.':'Keep the artwork and adjustment controls separate.')+'</small></span></label>').join('')+
- '<p id="formatError" class="mini space-top" role="status"></p><div class="modal-actions">'+button('close','Back to edit','secondary')+button('compare','Save & compare','primary','arrow')+'</div>');
-}
-function saveCopy(){
- const choice=modal.querySelector('input[name=format]:checked');
- if(!choice){$('formatError').textContent='Choose a format to save your copy.';return}
- const l=labNow();
- l.format=choice.value;l.mode='compare';l.answer=[];
- modal.close();show(true);
-}
+
 function comparison(id,l){
  const p=projects[id];
  main.innerHTML=intro('Verify your edit','Compare the original and your <strong>'+p.name+' '+(l.format==='layers'?'layered project':'flat image')+'</strong>. Select every part that changed, including mistakes, then choose <strong>Grade now</strong>.')+
@@ -748,7 +893,7 @@ function handleEdit(a,el){
   case 'confirmReset':
    modal.close();snap(id,'Reset poster');
    if(activeExercise(id)){l.work=makeExercise(id,l.index).work;l.response=null}else l.work=starting(id);
-   l.answer=[];l.format='';desktop.tab=l.work.at?'Properties':'Adjustments';show();break;
+   l.answer=[];l.format='';desktop.tab=l.work.at?'Properties':'Adjustments';deskState.props=deskState.layers=false;show();break;
   case 'saveProject':saveProject();break;
   case 'compare':saveCopy();break;
   case 'grade':gradeNow();break;
@@ -781,8 +926,8 @@ function feedbackFor(id,l,i){
  const success=[
  'The '+subject+' is brighter at +'+p.amount+' with Contrast at 0. Keep those settings.',
  'The clip is linked to the '+subject+'. The other artwork matches the original.',
- 'Your saved copy keeps the original layers and the adjustment separate.',
- 'Your selections match every visible change in the saved poster.'
+ 'A layered project keeps the original artwork and adjustment separate. You can change the settings later.',
+ 'Your selections match every visible change in the edited poster.'
  ];
  if(l.last.passed[i])return success[i];
  if(i===3){
@@ -794,7 +939,7 @@ function feedbackFor(id,l,i){
  }
  if(i===2){
    if(!w.at)return 'Your project needs a separate adjustment. Select the '+subject+', then add Brightness/Contrast.';
-   return 'You saved a flat picture. Open your working copy and choose Layered project when you save again.';
+   return 'A flat image combines the adjustment with the artwork. Choose the layered project so you can change the settings later.';
  }
  if(!w.at)return 'Select the '+subject+' layer. Add Brightness/Contrast above it, then set the two values in the brief.';
  if(i===1){
@@ -874,7 +1019,7 @@ function resultRows(){
  const rows=[
  ['Spot the change',d.tries?(d.passed?'1/1 · Completed':'0/1 · Compare both posters again'):'Ready to begin'],
  ['Learn the concepts',conceptSummary()],
- ['Open Mic demo',data.demoPass[1]?(data.demoDone?'1/1 · Comparison complete':'1/1 · Finish the comparison'):data.demoTries[1]?'0/1 · Revisit the target layer':'No prediction checked yet']];
+ ['Open Mic demo',data.walk.high+'/8 guided steps complete'+(data.demoPass[1]?' · Prediction correct':'')]];
  for(const id of ['art','field','jazz']){
   const l=data.labs[id];
   rows.push([projects[id].name,l.last?'First '+scoreText(id,l.first.points)+' · Latest '+scoreText(id,l.last.points)+' · Best '+scoreText(id,l.best.points)+' · '+l.tries+(l.tries===1?' attempt':' attempts'):data.practice[id]?'Exercises passed '+(data.practice[id].index+(data.practice[id].response===true?1:0))+'/'+exercises[id].length:'No scored attempts yet']);
@@ -937,11 +1082,10 @@ function cmdIcon(action,label,sym,attrs=''){
 }
 function taskBanner(title,sub,action=''){
  const id=currentId(),drill=id&&activeExercise(id);
- const index=data.page===6?'Optional challenge':'Section '+(sequence.indexOf(data.page)+1)+' of 7';
- let tag=drill?projects[id].name+' · Exercise '+(drill.index+1)+' of '+exercises[id].length:
-   data.page===7?'Learn the concepts · '+(data.concepts.part+1)+' of 3':data.page===1?'Demo '+(demoOrder.indexOf(data.demo)+1)+' of 6':index;
- if(id&&!drill&&labNow().mode==='edit')tag=id==='jazz'?'Final project · 100 points':id==='mic'?'Bonus practice':'Practice project';
- const passed=(data.page===7&&currentClip().mode==='pass')||(data.page===0&&data.diagnostic.passed)||(data.page===1&&((data.demo===1&&data.demoPass[0])||(data.demo===3&&data.demoPass[1])))||drill?.response===true;
+ let tag=drill?projects[id].name+' · '+(drill.index+1)+' of '+exercises[id].length:
+   data.page===7?'Lesson '+(data.concepts.part+1)+' of 3':data.page===0?'Open Mic':data.page===5?'Course summary':id?projects[id].name:'';
+ if(id&&!drill&&labNow().mode==='edit')tag=id==='jazz'?'Final · 100 points':id==='mic'?'Bonus practice':'Practice project';
+ const passed=(data.page===7&&currentClip().mode==='pass')||(data.page===0&&data.diagnostic.passed)||drill?.response===true;
  const label=data.page===5||id&&labNow().mode==='result'?'Results':passed?'Next step':'Your task';
  const extra=id==='jazz'&&!drill&&labNow().mode==='edit'?'View brief':'Directions';
  return '<section id="assignment" aria-label="Current instructions"><div class="task-symbol">'+icon('flag')+'</div><div class="brief"><div class="brief-label"><b>'+label+'</b><span>'+tag+'</span></div><h1>'+title+'</h1><p>'+sub+'</p></div><div class="task-buttons">'+cmdButton('directions',extra,'details','task-info')+'<div id="primaryTask">'+action+'</div></div></section>';
@@ -953,16 +1097,16 @@ function taskDetails(){
  let info=[];
  if(data.page===0)info=data.diagnostic.passed?['Choose Learn the concepts. You can play each video or read the study notes, then take the same three checks.','In Art Show you’ll use the tools, menus, and Layers panel to make your own edit.']:['Compare the microphone grille, red curtain, and lettering. Use Zoom if a detail is hard to see.','Select every part that is brighter in the edited poster. The client asked for only the microphone to change.','Check your answer. If you miss a detail, use the feedback and try again.'];
  else if(data.page===7)info=['Choose Play or read the study notes. Pause and replay as needed.','Choose Go to check when you are ready. The third lesson pauses for your prediction before you see the result.','Earn 1/1 on each check to open the demo and editing projects. Try again as often as you need. Only Jazz Night counts toward your course grade.'];
- else if(data.page===1)info=['Read the note beside the poster and follow the selected layer in the demonstration.','Use the prediction choices and the slider whenever they appear. Select the blue button to continue.','Choose Replay to return to the beginning. You’ll use the editing menus and Layers panel yourself in Art Show.'];
+ else if(data.page===1)info=['Follow the gold outline. Complete each action in the workspace to reveal the next step.','Choose Show me where to locate the current control. Right-click a layer, use its three-dot button, or press Shift+F10 for its menu.','After comparing both views, start Art Show and choose the tools yourself.'];
  else if(data.page===5)info=['Open a section to complete or revise it. Check the Next Steps recommendation.','Use Print or save report to keep your results. Save & resume downloads a separate progress file.'];
  else if(lab.mode==='result')info=['Read the feedback for each check and open the suggested review.','Choose Revise poster or Compare again if a check needs work. Your best complete score counts.'];
- else if(lab.mode==='compare')info=['Compare every element of the original poster with your saved copy. Enlarge either preview for a closer look.','Select every detail that changed, even if you changed the wrong part. If the posters match, choose No change.','Select Grade now for immediate feedback on all four checks.'];
+ else if(lab.mode==='compare')info=['Compare every element of the original poster with your edited copy. Enlarge either preview for a closer look.','Select every detail that changed, even if you changed the wrong part. If the posters match, choose No change.','Select Grade now for immediate feedback on all four checks.'];
  else if(drill){
    const guides={
     art:[
-     ['Locate Paintbrush in Layers. Click its eye icon or right-click the row and choose Hide Layer.','Keep Lettering and Blue wall visible. The brush should disappear.'],
-     ['Select Paintbrush in Layers. Choose Layer → New Adjustment Layer → Brightness/Contrast.','Leave the clipping box unchecked and select OK. In Properties, set Brightness to +35 and Contrast to 0.','Use Original to compare. The brush and wall should both look brighter.'],
-     ['Drag Brightness/Contrast onto Blue wall so the adjustment sits directly above it. You can also select the adjustment and choose Layer → Arrange → Send Backward.','Right-click Brightness/Contrast and choose Create Clipping Mask. Check the bent arrow and verify +35 and 0 in Properties.']
+     ['Only the background and lettering should be visible. Keep all three original layers.'],
+     ['Change two areas with one adjustment. Keep all artwork visible and check the original lettering.'],
+     ['Protect the paintbrush and lettering. Compare the new wall with the original.']
     ],
     field:[
       ['Check the eyes beside the layers. Look for the adjustment that is switched off.','Restore its visibility. Confirm that it is clipped to Runner and that the two values are +15 and 0.'],
@@ -970,25 +1114,26 @@ function taskDetails(){
     ]
    };
    info=drill.response===true?[exercises[id][drill.index].why,'Continue using the button in the project brief.']:guides[id][drill.index].concat('Choose Check work. Read the feedback and continue when the check passes.');
- }else if(id==='art')info=['Select Paintbrush. Choose Layer → New Adjustment Layer → Brightness/Contrast. Leave the box unchecked and select OK.','Set Brightness to +20 and Contrast to 0 in Properties. Right-click the adjustment and choose Create Clipping Mask.','Check that only the brush changes. Choose Save & compare, keep the layers editable, then select the changes you see.'];
- else if(id==='field')info=['Find the adjustment above the trophy. Repair its position so the clipping arrow points to Runner.','Keep Brightness at +15 and Contrast at 0. Use Original to check the track, trophy, and lettering.','Save an editable copy, compare the two posters, and select Grade now.'];
- else info=['Use a visible Brightness/Contrast adjustment with the requested values.','Clip the edit to the named subject. All other artwork should match the original.','Preserve the separate adjustment and artwork when saving.','Use the comparison to report every visible change, then select Grade now.'];
- const goal=data.page===0?'<h3>Fix the Subject, Not the Background</h3><p>By the end, you’ll brighten one subject, protect the rest of the poster, save an editable project, and identify what changed. Open Success criteria for the four checks that count toward your grade.</p>':'';
+ }else if(id==='art')info=['Use the same technique you practiced in Open Mic. Choose the tools and panels yourself.','Keep the lettering and blue wall unchanged. Compare the brush with the original.','Choose Check editability. Answer the question and compare the posters to get feedback.'];
+ else if(id==='field')info=['Find the adjustment above the trophy. Repair its position so the clipping arrow points to Runner.','Keep Brightness at +15 and Contrast at 0. Use Original to check the track, trophy, and lettering.','Answer the editability question, compare the two posters, and select Grade now.'];
+ else info=['Use a visible Brightness/Contrast adjustment with the requested values.','Clip the edit to the named subject. All other artwork should match the original.','Choose Check editability to answer the question about future revisions.','Use the comparison to report every visible change, then select Grade now.'];
+ const goal=data.page===0?'<h3>Fix the Subject, Not the Background</h3><p>By the end, you’ll brighten one subject, protect the rest of the poster, choose an editable copy, and identify what changed. Open Success criteria for the four checks that count toward your grade.</p>':'';
  openDialog(title,goal+'<div class="task-recap">'+task+'</div><ol class="task-steps">'+info.map(t=>'<li>'+t+'</li>').join('')+'</ol><div class="modal-actions">'+button('close','Back to task','primary','arrow')+'</div>');
 }
 function finishWorkspace(){
  const lab=labNow(),id=currentId();
  const board=main.querySelector('.stage-main,.work-grid:has(.pair)');
- const key=[data.page,lab?.mode,activeExercise(id)?.index,data.page===1?data.demo:''].join('.');
+ const key=[data.page,lab?.mode,activeExercise(id)?.index,data.page===1?data.walk.n:''].join('.');
  main.className=board?'in-studio':'reading';
  if(key!==desktop.key){
-   desktop.key=key;desktop.scale=1;desktop.dx=desktop.dy=0;desktop.tool=editing()?'move':'zoom';
+   scrolls.clear();desktop.key=key;desktop.scale=1;desktop.dx=desktop.dy=0;desktop.tool=editing()?'move':'zoom';
    if(editing()){
-     desktop.tab='Properties';deskState.props=!(lab.work.at&&lab.work.pick==='adj');deskState.adj=false;deskState.layers=false;
+     if(data.page!==1)desktop.tab=lab.work.at&&lab.work.pick==='adj'?'Properties':'Adjustments';
+     deskState.props=false;deskState.adj=false;deskState.layers=false;
      desktop.layers=true;desktop.panels=true;
      const dock=main.querySelector('.dock');
-     if(dock)dock.innerHTML=layerPanel(id,lab.work)+dockPanel(id,lab.work);
-     else board.insertAdjacentHTML('beforeend','<div class="panel dock">'+layerPanel(id,lab.work)+dockPanel(id,lab.work)+'</div>');
+     if(dock)dock.innerHTML=panelSet(id,lab.work);
+     else board.insertAdjacentHTML('beforeend','<div class="panel dock">'+panelSet(id,lab.work)+'</div>');
      thumbs(id);
    }
  }
@@ -1139,7 +1284,7 @@ const modes=['Normal','Dissolve','-','Darken','Multiply','Color Burn','Linear Bu
 function menuEntries(id,point){
  const ed=editing(),l=labNow(),w=ed?l.work:null,isAdj=w?.pick==='adj',has=canEdit(),cv=!!main.querySelector('.viewport');
  const curId=currentId(),order=ed?projects[curId].stack:[],pos=has?order.indexOf(w.at):-1;
- const canSave=ed&&!activeExercise(curId),panel=deskState;
+ const canSave=ed&&data.page!==1&&!activeExercise(curId),panel=deskState;
  const it=(s,action='',enabled=false,key='',args={})=>menuItem(s,action,key,!!enabled,args);
  const plain=s=>s==='-'?'-':it(s);
  const sub=(s,ref,available=true)=>it(s,'submenu',true,'',{sub:ref,dim:!available});
@@ -1173,9 +1318,9 @@ function menuEntries(id,point){
   'Window/Workspace/Essentials (Default)':['resetPanels',cv,{tick:cv}],
   'Window/Tools':['toolsToggle',cv,{tick:cv&&desktop.tools}],
   'Window/Options':['optionsToggle',cv,{tick:cv&&!panel.noOptions}],
-  'Window/Adjustments':['panelWindow',ed,{name:'adj',tick:ed&&desktop.panels&&!panel.adj}],
+  'Window/Adjustments':['panelWindow',ed,{name:'adj',tick:ed&&desktop.panels&&desktop.tab==='Adjustments'&&!panel.props}],
   'Window/History':['panelWindow',ed,{name:'history',tick:ed&&desktop.panels&&desktop.tab==='History'&&!panel.props}],
-  'Window/Properties':['panelWindow',ed,{name:'props',tick:ed&&desktop.panels&&desktop.tab!=='History'&&!panel.props}],
+  'Window/Properties':['panelWindow',ed,{name:'props',tick:ed&&desktop.panels&&desktop.tab==='Properties'&&!panel.props}],
   'Window/Layers':['panelWindow',ed,{name:'layers',tick:ed&&desktop.layers&&!panel.layers}],
   'Help/Photoshop Help…':['help',true]
  };
@@ -1205,6 +1350,7 @@ function menuEntries(id,point){
  if(id==='kind')return disabledList(['Kind','Name','Effect','Mode','Attribute','Color','Smart Object','Selected','Artboard']);
  if(id==='fx')return disabledList(['Blending Options…','-','Bevel & Emboss…','Stroke…','Inner Shadow…','Inner Glow…','Satin…','Color Overlay…','Gradient Overlay…','Pattern Overlay…','Outer Glow…','Drop Shadow…']);
  if(id==='adjPanel')return [...adjustments.map((s,j)=>j===0?adjust:it(s+'…')),'-',it('Add Mask by Default'),it('Clip to Layer'),it('Auto-Select Parameter'),it('Auto-Select Targeted Adjustment Tool'),'-',it('Show Presets','fold',true,'',{name:'presets',tick:!panel.presets}),it('Show as List','adjustList',true,'',{tick:panel.list}),it('Close','fold',true,'',{name:'adj'}),it('Close Tab Group','fold',true,'',{name:'adj'})];
+ if(id==='historyMenu')return [it('Undo','undo',journal[curId].past.length>0),it('Redo','redo',journal[curId].future.length>0),'-',it('Close','fold',true,'',{name:'props'})];
  if(id==='propMenu')return [change,clip,it('Reset Adjustment','resetValues',has),it('Auto Options…'),it('Save Preset…'),it('Load Preset…'),'-',it('Close','fold',true,'',{name:'props'})];
  if(id==='chooseArtwork')return ed?pickMenu():[];
  if(id==='canvas'){
@@ -1222,7 +1368,7 @@ function menuEntries(id,point){
 // The brief is independent of the simulated canvas, so tools keep their familiar positions.
 const oldGlyph=icon;
 const gameGlyphs={"move": "<svg aria-hidden=\"true\" class=\"tool-glyph\" data-glyph=\"move\" viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"currentColor\"  focusable=\"false\"><svg viewBox=\"0 0 20 20\" x=\"2\" y=\"2\" width=\"20\" height=\"20\" fill=\"#dedede\" stroke=\"none\"><path d=\"M10.69,3.86h2.38c.38,0,.49-.24.25-.53L10.45.22c-.18-.24-.53-.29-.77-.11-.04.03-2.97,3.22-2.97,3.22-.24.29-.14.53.25.53h2.37v5.49H3.81v-2.39c0-.38-.24-.49-.53-.25L.24,9.58c-.24.18-.29.53-.11.77.03.04,3.15,2.95,3.15,2.95.29.24.53.14.53-.25v-2.33h5.51v5.49h-2.36c-.38,0-.51.25-.27.55l2.87,2.99c.16.25.5.32.74.16.05-.03,2.83-3.19,2.83-3.19.26-.28.16-.51-.23-.51h-2.21v-5.49h5.49v2.33c0,.38.24.49.53.25l3.04-2.74c.24-.18.29-.53.11-.77-.03-.04-3.15-3.09-3.15-3.09-.29-.24-.53-.14-.53.25v2.4h-5.49V3.86Z\" fill=\"#dedede\" fill-rule=\"evenodd\"></path></svg></svg>", "rectangular-marquee": "<svg aria-hidden=\"true\" class=\"tool-glyph\" data-glyph=\"rectangular-marquee\" viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"currentColor\"  focusable=\"false\"><svg viewBox=\"0 0 20 20\" x=\"2\" y=\"2\" width=\"20\" height=\"20\" fill=\"#dedede\" stroke=\"none\"><path d=\"M0,11.18h1.76v3.53H0v-3.53ZM0,5.29h1.76v3.53H0v-3.53ZM1.76,18.24v-1.18H0v2.35C0,19.74.26,20,.59,20h2.35v-1.76h-1.18ZM5.29,18.24h3.53v1.76h-3.53v-1.76ZM11.18,18.24h3.53v1.76h-3.53v-1.76ZM18.24,5.29h1.76v3.53h-1.76v-3.53ZM18.24,11.18h1.76v3.53h-1.76v-3.53ZM18.24,17.06v1.18h-1.18v1.76h2.35c.32,0,.59-.26.59-.59v-2.35h-1.76ZM19.41,0h-2.35v1.76h1.18v1.18h1.76V.59C20,.26,19.74,0,19.41,0ZM11.18,0h3.53v1.76h-3.53V0ZM5.29,0h3.53v1.76h-3.53V0ZM2.94,0H.59C.26,0,0,.26,0,.59v2.35h1.76v-1.18h1.18V0Z\" fill=\"#dedede\" fill-rule=\"evenodd\" stroke-width=\"0px\"></path></svg></svg>", "elliptical-marquee": "<svg aria-hidden=\"true\" class=\"tool-glyph\" data-glyph=\"elliptical-marquee\" viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"currentColor\"  focusable=\"false\"><svg viewBox=\"0 0 20 20\" x=\"2\" y=\"2\" width=\"20\" height=\"20\" fill=\"#dedede\" stroke=\"none\"><path d=\"M10,18.75c-.77,0-1.54-.07-2.29-.24-.11-.02-.11-.38-.08-.71.03-.27.08-.47.13-.47.74.16,1.49.25,2.25.25.76,0,1.51-.08,2.25-.25.06,0,.16.38.2.71.03.29,0,.46-.08.48-.78.16-1.58.24-2.37.24ZM5.54,17.87c-1.74-.68-3.21-1.9-4.19-3.48v-.03c.21-.25.47-.46.75-.62.74,1.6,2.15,2.79,3.84,3.26l-.41.87h0ZM14.45,17.85l-.4-.83c1.63-.41,2.99-1.54,3.7-3.07l.12-.2s.02-.01.03-.01c.3.13.57.33.78.57,0,.01,0,.02,0,.02-.95,1.64-2.45,2.88-4.23,3.52h0ZM.54,12.55c-.08,0-.13-.02-.14-.05C.13,11.69,0,10.85,0,10c.02-.86.19-1.71.52-2.5,0,0,.02-.01.05-.01.34.03.67.13.97.28,0,0,0,.01,0,.02-.5,1.42-.51,2.97,0,4.39,0,.02,0,.03,0,.04-.29.2-.63.31-.98.33ZM19.54,12.49c-.37-.06-.72-.19-1.04-.39,0,0,0-.02,0-.02.47-1.41.45-2.94-.06-4.33l1.08-.25c.31.8.48,1.64.48,2.5,0,.84-.14,1.68-.41,2.47,0,.01-.02.02-.05.02h0ZM2.24,6.26c-.32-.17-.61-.4-.86-.67,0-.01,0-.02,0-.02.96-1.62,2.48-2.83,4.27-3.41l.32.93c-1.63.5-2.97,1.65-3.72,3.18,0,0,0,0-.02,0ZM17.71,6.25h-.01c-.69-1.55-2-2.72-3.61-3.24l.4-.89c1.79.59,3.28,1.84,4.17,3.49v.02c-.27.26-.59.47-.94.62ZM7.84,2.65c-.07,0-.15-.32-.18-.62-.03-.23-.03-.51.06-.52.75-.17,1.52-.26,2.29-.25.69.01,1.38.11,2.05.28l.2.05c.07.01.09.16.07.4-.03.3-.14.65-.23.65h0c-1.4-.28-2.85-.27-4.25.02h0Z\" fill=\"#dedede\" fill-rule=\"evenodd\"></path></svg></svg>", "lasso": "<svg aria-hidden=\"true\" class=\"tool-glyph\" data-glyph=\"lasso\" viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"currentColor\"  focusable=\"false\"><svg viewBox=\"0 0 20 20\" x=\"2\" y=\"2\" width=\"20\" height=\"20\" fill=\"#dedede\" stroke=\"none\"><path d=\"M5.3,20.03h-1.31s1.63-1.79,1.55-2.75c-.05-.69-1.02-1.35-1.43-1.63-.15.01-.29.02-.45.02C1.68,15.67.06,14.66.06,13.42c.04-.62.38-1.19.92-1.51C.3,10.92-.06,9.74-.03,8.53c.11-2.3,1.28-4.42,3.17-5.74C5.32,1.16,7.92.19,10.64,0c.36-.03.71-.04,1.04-.04,5.2,0,8.33,3.16,8.36,6.22-.16,2.16-1.32,4.13-3.13,5.33-2.17,1.62-4.77,2.56-7.48,2.69-.47.02-.88.04-1.24.04-.44,0-.81-.02-1.15-.05-.39.57-.97.99-1.63,1.18.54.47.94,1.08,1.17,1.76-.23,1.04-.67,2.03-1.28,2.9ZM2.14,12.63c-.36.13-.6.46-.63.85,0,.72.67,1.04,2.19,1.04h.19c-.44-.56-.93-1.09-1.45-1.59h0s-.1-.11-.1-.11h0s-.19-.19-.19-.19h0ZM3.68,12.35c-.14,0-.26,0-.38.01.64.67,1.4,1.54,1.78,2.01.45-.06.79-.46.77-.92,0-.74-.71-1.1-2.17-1.1ZM3.67,11.17c1.41-.14,2.78.54,3.51,1.76.4.03.79.05,1.22.05.3,0,.64,0,1.01-.02,3.02-.12,5.88-1.41,7.95-3.61.86-.85,1.35-2,1.36-3.2-.14-1.33-.86-2.53-1.98-3.28-1.6-1.04-3.49-1.55-5.39-1.47-.28,0-.57,0-.87.03-3.17.16-6.11,1.68-8.07,4.17-.92,1.13-1.27,2.62-.95,4.04.15.66.43,1.28.84,1.83.09-.03.18-.05.27-.08.35-.12.71-.19,1.08-.2Z\" fill=\"#dedede\" fill-rule=\"evenodd\"></path></svg></svg>", "polygonal-lasso": "<svg aria-hidden=\"true\" class=\"tool-glyph\" data-glyph=\"polygonal-lasso\" viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"currentColor\"  focusable=\"false\"><svg viewBox=\"0 0 20 20\" x=\"2\" y=\"2\" width=\"20\" height=\"20\" fill=\"#dedede\" stroke=\"none\"><path d=\"M6.46,20.09c-.18,0-.35-.08-.48-.21-.1-.12-.16-.27-.14-.43.02-.16.1-.31.22-.41.13-.1.28-.21.43-.33l.03-.02c.99-.66,1.85-1.5,2.53-2.48-.13,0-.24.01-.33.01-.52.02-1.03-.13-1.45-.42-.42-.3-.74-.71-.92-1.19-1.24,1.16-2.7,2.05-4.3,2.61-.08.03-.16.05-.24.05-.25,0-.47-.14-.57-.36-.06-.14-.06-.3,0-.45.06-.15.18-.27.34-.33,1.86-.78,3.52-1.97,4.87-3.47.04-.08.08-.16.12-.24L.59,3.22c-.14-.22-.12-.51.06-.7.12-.13.29-.21.48-.21.09,0,.17.02.25.05l10.65,3.9L18.46.06c.12-.1.27-.16.42-.16.09,0,.17.02.25.05.22.09.37.3.37.55v10.84c0,.24-.15.46-.38.55l-7.82,3.66c-.21.1-.42.2-.64.28-.88,1.56-2.1,2.9-3.56,3.93l-.06.05-.19.15c-.11.09-.26.14-.4.14ZM8.63,12.38h-.02c-.09,0-.17,0-.26.02-.55.12-.95.59-.96,1.16-.04.52.2,1.02.62,1.31.2.13.44.19.68.18.35-.01.71-.07,1.05-.17.15-.35.23-.73.25-1.11.03-.38-.12-.76-.41-1.02-.26-.24-.6-.37-.96-.37ZM8.68,11.16c.65.02,1.27.27,1.75.71.55.48.85,1.19.81,1.92,0,.17-.03.35-.06.52l7.07-3.36V1.86l-5.68,5.54c-.12.1-.27.16-.42.16-.09,0-.17-.02-.25-.05L2.73,4.24l4.7,7.28c.37-.24.81-.36,1.25-.36h0Z\" fill=\"#dedede\" fill-rule=\"evenodd\"></path></svg></svg>", "object-selection": "<svg aria-hidden=\"true\" class=\"tool-glyph\" data-glyph=\"object-selection\" viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"currentColor\"  focusable=\"false\"><svg viewBox=\"0 0 20 20\" x=\"2\" y=\"2\" width=\"20\" height=\"20\" fill=\"#dedede\" stroke=\"none\"><path d=\"M10.73,6.7c1.1.42,2.13.99,3.08,1.68V3.59H4.24v9.58h4.79v-4.68c-.1-.88.53-1.68,1.41-1.79.1-.01.19-.01.29,0Z\" fill-rule=\"evenodd\" fill=\"#dedede\"></path><path d=\"M11.93,9.58c-.12-.12-.31-.11-.42,0-.06.06-.09.13-.08.21v9.95c0,.14.11.26.25.26h0c.07,0,.13-.03.18-.08l3.15-3.21h4.15c.23,0,.25-.38.12-.51-.11-.11-5.63-4.91-7.35-6.63Z\" fill-rule=\"evenodd\" fill=\"#dedede\"></path><path d=\"M1.84,15.56v-1.2H.64v1.86c0,.29.24.53.53.53h3.06v-1.2H1.84Z\" fill-rule=\"evenodd\" fill=\"#dedede\"></path><path d=\"M9.02,15.56h-2.99v1.2h2.99v-1.2Z\" fill=\"#dedede\"></path><path d=\"M17.4,4.19h-1.2v2.99h1.2v-2.99Z\" fill=\"#dedede\"></path><path d=\"M16.21,8.98v1.8l1.2,1.2v-2.99h-1.2Z\" fill-rule=\"evenodd\" fill=\"#dedede\"></path><path d=\"M1.84,4.19H.64v2.99h1.2v-2.99Z\" fill=\"#dedede\"></path><path d=\"M1.84,8.98H.64v2.99h1.2v-2.99Z\" fill=\"#dedede\"></path><path d=\"M16.81,0h-2.39v1.2h1.8v1.2h1.2V.6c0-.33-.27-.6-.6-.6Z\" fill-rule=\"evenodd\" fill=\"#dedede\"></path><path d=\"M12.62,0h-2.99v1.2h2.99V0Z\" fill=\"#dedede\"></path><path d=\"M7.83,0h-2.99v1.2h2.99V0Z\" fill=\"#dedede\"></path><path d=\"M3.04,0h-1.8c-.33,0-.6.27-.6.6v1.8h1.2v-1.2h1.2V0Z\" fill-rule=\"evenodd\" fill=\"#dedede\"></path></svg></svg>", "magic-wand": "<svg aria-hidden=\"true\" class=\"tool-glyph\" data-glyph=\"magic-wand\" viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"currentColor\"  focusable=\"false\"><svg viewBox=\"0 0 20 20\" x=\"2\" y=\"2\" width=\"20\" height=\"20\" fill=\"#dedede\" stroke=\"none\"><path d=\"M16.45.07l.91,1.86,2.27.87-2.27.87-.88,2.24-.88-2.24-2.27-.87,2.27-.87.86-1.86Z\" fill=\"#dedede\" fill-rule=\"evenodd\"></path><path d=\"M7.31.03l.8,1.98,2.06.79-2.06.79-.8,2.03-.8-2.03-2.06-.79,2.06-.79L7.31.03Z\" fill=\"#dedede\" fill-rule=\"evenodd\"></path><path d=\"M17.62,7.31l.64,1.63,1.65.63-1.65.63-.64,1.63-.64-1.63-1.65-.63,1.65-.63.64-1.63Z\" fill=\"#dedede\" fill-rule=\"evenodd\"></path><path d=\"M14.39,5.88c-.44-.43-1.02-.65-1.6-.65s-1.16.22-1.6.65L.75,16.18c-.44.43-.66,1-.66,1.57s.22,1.14.66,1.57c.44.43,1.02.65,1.6.65s1.16-.22,1.6-.65l10.45-10.3c.88-.87.88-2.28,0-3.15ZM13.58,8.23l-2.62,2.59-1.57-1.55,2.62-2.59c.21-.21.49-.32.79-.32s.58.11.79.32c.21.21.33.48.33.77s-.12.57-.33.77Z\" fill=\"#dedede\" fill-rule=\"evenodd\"></path></svg></svg>", "brush": "<svg aria-hidden=\"true\" class=\"tool-glyph\" data-glyph=\"brush\" viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"currentColor\"  focusable=\"false\"><svg viewBox=\"0 0 20 20\" x=\"2\" y=\"2\" width=\"20\" height=\"20\" fill=\"#dedede\" stroke=\"none\"><g data-name=\"brush tool ps\"><g data-name=\"brush tool ps\"><path d=\"M6.54,12A3.06,3.06,0,0,0,4,12.71a8,8,0,0,0-1.65,3A3.47,3.47,0,0,1,.22,18.61a.37.37,0,0,0-.21.44.57.57,0,0,0,.4.41c.36.09.78.17,1.22.24,1.61.26,4.62.46,6.67-1A4.26,4.26,0,0,0,10,15.88,4.21,4.21,0,0,0,6.54,12Z\" fill=\"#dedede\"></path><path d=\"M11.11,13.87C15.57,8.79,21.24,1.81,19.76.32S12.12,5.77,7.7,10.61A6.26,6.26,0,0,1,11.11,13.87Z\" fill=\"#dedede\"></path></g></g></svg></svg>", "hand": "<svg aria-hidden=\"true\" class=\"tool-glyph\" data-glyph=\"hand\" viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"currentColor\"  focusable=\"false\"><svg viewBox=\"0 0 20 20\" x=\"2\" y=\"2\" width=\"20\" height=\"20\" fill=\"#dedede\" stroke=\"none\"><path d=\"M18.02,6.06l-1.02,4.97c-.26-.25-1.44-.59-1.44-.8l-.03-8.25c.02-.53-.39-.97-.92-.99s-.97.39-.99.92c0,.02,0,.05,0,.07l.03,7.42s-1.94-.1-1.94-.12V.99c.02-.53-.39-.97-.92-.99-.53-.02-.97.39-.99.92,0,.02,0,.05,0,.07l.02,8.43c-.67,0-1.34.15-1.93.47V2.97c.05-.53-.35-.99-.88-1.04-.53-.05-.99.35-1.04.88,0,.05,0,.11,0,.16v9c-.07.38-.21.73-.42,1.05l-3.16-3.49c-.32-.57-1.04-.77-1.61-.46-.01,0-.03.02-.04.02-.44.19-.63.71-.44,1.14.04.1.11.19.19.27,0,0,1.65,2.16,3.95,5.74,2.25,3.51,4.54,3.74,6.76,3.74,6.82,0,7.33-6.55,7.33-6.55l1.22-6.89c.08-.54-.05-1.1-.66-1.25-.58-.16-.91.21-1.07.75Z\" fill=\"#dedede\" fill-rule=\"evenodd\"></path></svg></svg>", "zoom": "<svg aria-hidden=\"true\" class=\"tool-glyph\" data-glyph=\"zoom\" viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"currentColor\"  focusable=\"false\"><svg viewBox=\"0 0 20 20\" x=\"2\" y=\"2\" width=\"20\" height=\"20\" fill=\"#dedede\" stroke=\"none\"><path d=\"M18.85,19.99c-.41-.03-.81-.18-1.13-.44l-5.77-5.73c-3.43,2.41-8.17,1.57-10.58-1.86C-1.03,8.53-.2,3.79,3.24,1.38,6.67-1.02,11.41-.19,13.81,3.25c1.86,2.65,1.83,6.18-.06,8.8,1.28,1.27,3.45,3.38,4.74,4.64l.03.02c.59.58.98.96,1.04,1.01.26.35.79,1.23.1,1.92-.21.22-.5.34-.8.34ZM7.63,1.43c-3.42.05-6.15,2.86-6.1,6.27.05,3.35,2.75,6.05,6.1,6.1,1.26,0,2.49-.38,3.53-1.1.54-.44,1.03-.93,1.48-1.46.76-1.05,1.18-2.31,1.17-3.61,0-3.42-2.76-6.19-6.18-6.19Z\" fill=\"#dedede\" fill-rule=\"evenodd\"></path></svg></svg>", "quick-mask": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"2\" y=\"4\" width=\"20\" height=\"16\"/><circle cx=\"12\" cy=\"12\" r=\"5\"/></svg>", "lock-transparent": "<svg aria-hidden=\"true\" viewBox=\"0 0 20 20\" ><path d=\"M2.5 2.5h15v15h-15z\"></path><path fill=\"currentColor\" stroke=\"none\" d=\"M3 3h5v5H3zm10 0h4v5h-4zM8 8h5v5H8zm-5 5h5v4H3zm10 0h4v4h-4z\"></path></svg>", "lock-image": "<svg aria-hidden=\"true\" viewBox=\"0 0 20 20\" ><path d=\"m8 11 6.8-8c1.4-1.6 3.7.2 2.3 1.9L10 13z\"></path><path d=\"M9.6 13c-.7 4.3-4.1 4.6-7.1 3.5C5 16 3.9 12.7 6.3 12z\" fill=\"currentColor\"></path></svg>", "lock-position": "<svg aria-hidden=\"true\" viewBox=\"0 0 20 20\" ><path d=\"M10 2v16M2 10h16M7 5l3-3 3 3M15 7l3 3-3 3M7 15l3 3 3-3M5 7l-3 3 3 3\"></path></svg>", "lock-all": "<svg aria-hidden=\"true\" viewBox=\"0 0 20 20\" ><rect x=\"4\" y=\"8\" width=\"12\" height=\"9\" rx=\"2\"></rect><path d=\"M7 8V6a3 3 0 0 1 6 0v2m-3 3v3\"></path></svg>", "linkLayers": "<svg aria-hidden=\"true\" viewBox=\"0 0 22 22\" ><path d=\"m9 14 6-6m-5-2 2-2a4 4 0 0 1 6 6l-2 2M8 9l-3 3a4 4 0 0 0 6 6l2-2\"></path></svg>", "layerFx": "<svg aria-hidden=\"true\" viewBox=\"0 0 22 22\" ><text x=\"2\" y=\"17\" fill=\"currentColor\" stroke=\"none\" font-style=\"italic\" font-size=\"18\">fx</text></svg>", "addMask": "<svg aria-hidden=\"true\" viewBox=\"0 0 22 22\" ><rect x=\"2\" y=\"5\" width=\"18\" height=\"13\" rx=\"1\"></rect><circle cx=\"11\" cy=\"11.5\" r=\"3\"></circle></svg>", "addAdjustment": "<svg aria-hidden=\"true\" viewBox=\"0 0 22 22\" ><circle cx=\"11\" cy=\"11\" r=\"8\"></circle><path fill=\"currentColor\" d=\"M11 3a8 8 0 0 1 0 16Z\"></path></svg>", "group": "<svg aria-hidden=\"true\" viewBox=\"0 0 22 22\" ><path d=\"M2 6h7l2 2h9v10H2Z\"></path></svg>", "newLayer": "<svg aria-hidden=\"true\" viewBox=\"0 0 22 22\" ><rect x=\"4\" y=\"4\" width=\"14\" height=\"14\"></rect><path d=\"M7 11h8m-4-4v8\"></path></svg>", "trash": "<svg aria-hidden=\"true\" viewBox=\"0 0 22 22\" ><path d=\"M4 6h14M8 6V4h6v2M6 7l1 12h8l1-12\"></path></svg>", "pixel": "<svg aria-hidden=\"true\" viewBox=\"0 0 18 18\" ><rect x=\"2.5\" y=\"3\" width=\"13\" height=\"12\" rx=\"1\"></rect><circle cx=\"6.5\" cy=\"7\" r=\".8\"></circle><path d=\"m4 13 3.5-3.5 2.2 2 2.5-3 2.5 3\"></path></svg>", "filterAdj": "<svg aria-hidden=\"true\" viewBox=\"0 0 18 18\" ><circle cx=\"9\" cy=\"9\" r=\"6.5\"></circle><path d=\"M9 2.5a6.5 6.5 0 0 0 0 13Z\" fill=\"currentColor\" stroke=\"none\"></path></svg>", "textFilter": "<svg aria-hidden=\"true\" viewBox=\"0 0 18 18\" ><path d=\"M3 4h12M3 4v2.4M15 4v2.4M9 4v10.5M6 14.5h6\"></path></svg>", "shapeFilter": "<svg aria-hidden=\"true\" viewBox=\"0 0 18 18\" ><path d=\"M4 4h10v10H4z\"></path><path fill=\"currentColor\" d=\"M2.5 2.5h3v3h-3zM12.5 2.5h3v3h-3zM12.5 12.5h3v3h-3zM2.5 12.5h3v3h-3z\"></path></svg>", "objectFilter": "<svg aria-hidden=\"true\" viewBox=\"0 0 18 18\" ><path d=\"M4 2.5h7l3 3V10M10.5 2.8V6h3m-6 8H4V2.5\"></path><path d=\"m9 10 3.2-1.4L16 10.3v4.5l-3.7 1.5L9 14.8zm0 0 3.3 1.6 3.7-1.3m-3.7 1.3v4.7\"></path></svg>", "al0": "<svg aria-hidden=\"true\" viewBox=\"0 0 20 20\" ><path d=\"M3.5 2v16\"></path><path class=\"bars\" d=\"M6 4h7v4H6zm0 7h11v4H6z\"></path></svg>", "al1": "<svg aria-hidden=\"true\" viewBox=\"0 0 20 20\" ><path d=\"M10 2v16\"></path><path class=\"bars\" d=\"M6 4h8v4H6zm-3 7h14v4H3z\"></path></svg>", "al2": "<svg aria-hidden=\"true\" viewBox=\"0 0 20 20\" ><path d=\"M16.5 2v16\"></path><path class=\"bars\" d=\"M7 4h7v4H7zM3 11h11v4H3z\"></path></svg>", "al3": "<svg aria-hidden=\"true\" viewBox=\"0 0 20 20\" ><path d=\"M2 3.5h16\"></path><path class=\"bars\" d=\"M4 6h4v7H4zm7 0h4v11h-4z\"></path></svg>", "al4": "<svg aria-hidden=\"true\" viewBox=\"0 0 20 20\" ><path d=\"M2 10h16\"></path><path class=\"bars\" d=\"M4 6h4v8H4zm7-3h4v14h-4z\"></path></svg>", "al5": "<svg aria-hidden=\"true\" viewBox=\"0 0 20 20\" ><path d=\"M2 16.5h16\"></path><path class=\"bars\" d=\"M4 7h4v7H4zm7-4h4v11h-4z\"></path></svg>", "al6": "<svg aria-hidden=\"true\" viewBox=\"0 0 20 20\" ><path class=\"bars\" d=\"M2 4h2v12H2zm14 0h2v12h-2z\"></path><path d=\"M6 10h8m-6-2-2 2 2 2m4-4 2 2-2 2\"></path></svg>", "al7": "<svg aria-hidden=\"true\" viewBox=\"0 0 20 20\" ><path class=\"bars\" d=\"M4 2h12v2H4zm0 14h12v2H4z\"></path><path d=\"M10 6v8m-2-6 2-2 2 2m-4 4 2 2 2-2\"></path></svg>"};
-const deskDefaults={props:true,adj:false,layers:false,wide:false,presets:true,single:false,list:false,noOptions:false,compact:false,brief:false};
+const deskDefaults={props:false,adj:false,layers:false,wide:false,presets:true,single:false,list:false,noOptions:false,compact:false,brief:false};
 const deskState={...deskDefaults};
 Object.assign(vectors,{
  rightArrow:'M9 5L16 12L9 19',disclosure:'M5 9L12 16L19 9',panelRight:'M5 6l6 6-6 6M13 6l6 6-6 6',panelLeft:'M19 6l-6 6 6 6M11 6l-6 6 6 6',
@@ -1307,8 +1453,8 @@ function layerPanel(id,s){
  const low='<div class="layer-bottom">'+inactive('Link layers','linkLayers')+popupIcon('fx','Add a layer style','layerFx','dimmed')+inactive('Add layer mask','addMask')+
  pbutton('adjustMenu','Create new fill or adjustment layer','addAdjustment','aria-haspopup="menu"',true,canAdd()?'':'dimmed')+inactive('Create a new group','group')+inactive('Create a new layer','newLayer')+
  pbutton('remove','Delete layer','trash','',s.pick==='adj')+'</div>';
- return '<section class="layer-panel ps-section" data-fold="'+deskState.layers+'">'+psSectionTitle('Layers','layers','<button class="ps-tab" disabled>Channels</button><button class="ps-tab" disabled>Paths</button>','panelMenu')+
- '<div class="layer-head">'+controls+'</div><div id="stack">'+layerOrder(id,s).map(k=>layerRow(id,k,s)).join('')+'</div>'+low+'</section>'
+ return '<section id="layersPanel" class="layer-panel ps-section" data-fold="'+deskState.layers+'">'+psSectionTitle('Layers','layers','<button class="ps-tab" disabled>Channels</button><button class="ps-tab" disabled>Paths</button>','panelMenu')+
+ '<div class="layer-scroll" data-scroll="layers" tabindex="0" role="region" aria-label="Layer controls and rows"><div class="layer-head">'+controls+'</div><div id="stack">'+layerOrder(id,s).map(k=>layerRow(id,k,s)).join('')+'</div></div>'+low+'</section>'
 }
 const adjustmentKeys=['sun','levels','curves','exposure','vibrance','hue','balance','bw','photo','channel','lookup','invert','posterize','threshold','gradient','selective'];
 function adjustmentPanel(s){
@@ -1317,7 +1463,7 @@ function adjustmentPanel(s){
   const btn=cmdButton('add',glyph(adjustmentKeys[i])+(deskState.list?name:''),'','adj-cell','aria-label="'+name+' adjustment" title="'+name+(usable?'':' · Unavailable for this task')+'" '+(usable?'':'disabled'));
   return '<span class="adj-wrap" data-label="'+name+'" title="'+name+'">'+btn+'</span>';
  });
- const hd=psSectionTitle('Adjustments','adj','','adjPanel');
+
  const previews='<div class="preset-examples">'+['Portraits','Landscape','Photo Repair','Creative','Black & White','Cinematic'].map((n,i)=>'<button disabled title="'+n+'" aria-label="'+n+'"><canvas data-preset="'+i+'" width="72" height="48"></canvas></button>').join('')+'</div>';
  const sub=(id,label)=>cmdButton('fold',glyph(deskState[id]?'rightArrow':'disclosure')+label,'','sub-fold','data-name="'+id+'" aria-expanded="'+!deskState[id]+'"');
  let body=sub('presets','Adjustment presets')+(deskState.presets?'':previews)+sub('single','Single adjustments');
@@ -1325,74 +1471,122 @@ function adjustmentPanel(s){
  const grid=deskState.list?adjust.join(''):[adjust.slice(0,4),adjust.slice(4,11),adjust.slice(11)].map(a=>'<div>'+a.join('')+'</div>').join('');
  body+='<div class="adj-grid'+(deskState.list?' list-mode':'')+'">'+grid+'</div>';
  }
- return '<section class="ps-section ps-adjust" data-fold="'+deskState.adj+'">'+hd+'<div class="adjust-content">'+body+'</div></section>';
+ return '<div class="ps-adjust">'+body+'</div>';
 }
 function dockPanel(id,s){
  const hist=desktop.tab==='History',ed=s.at&&s.pick==='adj';
  let content='';
- if(hist)content=historyPanel(id);
+ if(desktop.tab==='Adjustments')content=adjustmentPanel(s);
+ else if(hist)content=historyPanel(id);
  else if(ed)content='<div class="adj-controls"><div class="prop-title">'+glyph('sun')+inactive('Masks','addMask')+'<strong>Brightness/Contrast</strong><button disabled>Auto</button></div>'+
  range('b','Brightness',s.b,-150,150)+range('c','Contrast',s.c,-50,100)+
  '<div class="legacy"><label><input type="checkbox" disabled> Use Legacy</label><span class="scope-text">'+(s.clip?'Clipped to '+names[s.at]:'All layers below')+'</span></div>'+
  '<div class="ps-prop-tools">'+pbutton('clip',s.clip?'Release Clipping Mask':'Create Clipping Mask','clipPS','aria-pressed="'+s.clip+'"')+
  pbutton('toggleOriginal','Compare with original','compare','aria-pressed="'+showOriginal+'"')+pbutton('resetValues','Reset adjustment values','reset')+pbutton('visibility','Toggle adjustment visibility','eye','aria-pressed="'+!s.hidden.includes('adj')+'"')+pbutton('remove','Delete adjustment','trash')+'</div></div>';
  else content='<div class="pixel-props"><b>'+names[s.pick]+'</b> &nbsp; '+(s.pick==='type'?'Type layer':'Pixel layer')+'<div class="fake-transform">Transform &nbsp; &nbsp; W &nbsp; — &nbsp; H &nbsp; — &nbsp; &nbsp; X &nbsp; — &nbsp; Y &nbsp; —</div><p>'+(s.at?'Select Brightness/Contrast in Layers to edit its settings.':'Use the Adjustments panel to add an editable effect.')+'</p></div>';
- const tabs=psSectionTitle(hist?'History':'Properties','props',cmdButton('tab',hist?'Properties':'History','','ps-tab','data-name="'+(hist?'Properties':'History')+'"'),'propMenu');
- return '<section class="ps-section ps-props" data-fold="'+deskState.props+'">'+tabs+'<div class="property-content">'+content+'</div></section>'+adjustmentPanel(s);
+ const tab=desktop.tab;
+ const toggle=cmdButton('fold',glyph(deskState.props?'rightArrow':'disclosure'),'','group-arrow','aria-label="'+(deskState.props?'Expand':'Collapse')+' panel group" aria-expanded="'+!deskState.props+'" data-name="props"');
+ const tabs=['Properties','Adjustments','History'].map(name=>cmdButton('tab',name,'','ps-tab'+(tab===name?' current':''),'data-name="'+name+'" aria-pressed="'+(name===tab&&!deskState.props)+'"')).join('');
+ const menu=popupIcon(hist?'historyMenu':tab==='Adjustments'?'adjPanel':'propMenu',tab+' panel menu','menu','tab-menu');
+ return '<section class="ps-section ps-props" id="upperPanel" data-fold="'+deskState.props+'"><div class="ps-tabrow">'+toggle+tabs+menu+'</div><div role="region" aria-label="'+tab+' panel" tabindex="0" data-scroll="'+tab+'" class="property-content">'+content+'</div></section>';
 }
 
-
-const footer=document.querySelector('.course-nav');
-function returnCourseNav(){
- if(footer.parentElement!==document.body)document.body.insertBefore(footer,menuLayer);
- document.body.classList.remove('on-artboard');
+function panelSet(id,w){
+ const both=desktop.layers&&desktop.panels&&!deskState.props&&!deskState.layers;
+ const divider=both?`<div class="divider-resize" tabindex="0" role="separator" aria-label="Resize panels" aria-controls="upperPanel layersPanel" aria-orientation="horizontal" aria-valuemin="15" aria-valuemax="77" aria-valuenow="${data.split}" title="Drag up to expand Layers or down to expand the group above. Use arrow keys to resize. Double-click to reset."><span></span></div>`:'';
+ return (desktop.panels?dockPanel(id,w):'')+divider+(desktop.layers?layerPanel(id,w):'');
 }
+const scrolls=new Map();
+function keepVisible(el,pane){
+ if(!pane||!el)return;
+ const box=pane.getBoundingClientRect(),r=el.getBoundingClientRect();
+ if(r.top<box.top+4)pane.scrollTop+=r.top-box.top-4;
+ else if(r.bottom>box.bottom-4)pane.scrollTop+=r.bottom-box.bottom+4;
+}
+function sizeDock(raw=data.split){
+ const h=main.querySelector('.divider-resize');
+ if(!h)return;
+ const pct=data.split=Math.max(15,Math.min(77,Math.round(raw)));
+ h.setAttribute('aria-valuenow',pct);h.setAttribute('aria-valuetext',pct+'% above, '+(100-pct)+'% for Layers');
+ h.parentElement.style.setProperty('--upper',pct+'%');
+ const item=main.querySelector('.guide-glow');
+ if(item)keepVisible(item,item.closest('.layer-scroll,.property-content'));
+}
+let dragSplit=null;
+main.addEventListener('pointerdown',e=>{
+ const bar=e.target.closest('.divider-resize');if(!bar||e.button!==0)return;
+ e.preventDefault();dragSplit={id:e.pointerId,y:e.clientY,pct:data.split,height:bar.parentElement.clientHeight,bar};
+ bar.setPointerCapture(e.pointerId);bar.classList.add('moving');bar.focus({preventScroll:true});
+});
+main.addEventListener('pointermove',e=>{
+ const d=dragSplit;if(d&&d.id===e.pointerId)sizeDock(d.pct+100*(e.clientY-d.y)/d.height);
+});
+function finishSplit(e){
+ if(!dragSplit||e?.pointerId!=null&&e.pointerId!==dragSplit.id)return;
+ dragSplit.bar.classList.remove('moving');dragSplit=null;remember();
+}
+for(const k of ['pointerup','pointercancel','lostpointercapture'])main.addEventListener(k,finishSplit,true);
+window.addEventListener('blur',()=>finishSplit());
+main.addEventListener('keydown',e=>{
+ if(!e.target.matches('.divider-resize'))return;
+ const d=e.shiftKey?10:3,v={ArrowUp:data.split-d,ArrowDown:data.split+d,Home:15,End:77,Enter:37}[e.key];
+ if(v===undefined)return;
+ e.preventDefault();e.stopPropagation();sizeDock(v);remember();
+});
+main.addEventListener('dblclick',e=>{if(e.target.closest('.divider-resize')){sizeDock(37);remember()}});
 function activateShell(){
  const ed=editing(),board=main.querySelector('.studio-board');
  $('resetProject').disabled=!ed;
- $('brandPath').textContent='Photoshop 2025';
- if(!board)return;
- document.body.classList.add('on-artboard');
- const rail=document.createElement('section');
- rail.className='brief-rail';rail.setAttribute('aria-label','Project brief and course sections');
- const lesson=document.createElement('div');
+ document.body.classList.add('on-artboard');main.classList.add('in-studio');
+ const rail=document.createElement('aside'),lesson=document.createElement('div');
+ rail.className='brief-rail';rail.setAttribute('aria-label','Course progress and project brief');
+ rail.innerHTML='<div id="meter"></div><div class="brief-scroll"></div>';
+ const info=rail.lastElementChild,task=$('assignment'),h=task.querySelector('.brief-label b');
+ if(h?.textContent==='Your task')h.textContent=data.page===7?'Concept lesson':'Project brief';
+ info.append(task,...main.querySelectorAll('.drill-message'));
  lesson.className='ps-center';
- const task=$('assignment'),aside=document.createElement('div');
- aside.className='brief-scroll';
- const sec=data.page===0?'Open Mic':data.page===1?'Open Mic demo':projects[currentId()].name;
- aside.innerHTML='<div class="brief-select"><div class="brief-top"><span>Course section</span><span>'+(sequence.includes(data.page)?sequence.indexOf(data.page)+1+' of 7':'Bonus')+'</span></div>'+cmdButton('journey',sec+glyph('disclosure'),'','select-challenge','title="Choose a course section"')+'</div>';
- aside.appendChild(task);
- const drill=!!activeExercise(currentId());
- const h=task.querySelector('.brief-label b');
- if(h)h.textContent=h.textContent==='Your task'?'Project brief':h.textContent;
- if(ed&&(currentId()==='art'||drill)){
-   task.querySelector('.task-buttons').insertAdjacentHTML('beforeend',cmdButton('target','Show target','eye','task-info'));
- }
- for(const el of [...main.querySelectorAll('.drill-message,.coach')])aside.append(el);
- rail.append(aside,footer);
- lesson.append($('optionBar'),board);main.append(rail,lesson);
- const doc=board.querySelector('.stage');
- if(doc){
-   if(ed){
-    $('previewTitle').innerHTML='<span class="file-mark">Ps</span> '+sec+'.psd <span class="tab-info"></span>';
+ if(data.page===7){
+  const article=main.querySelector('.lesson-column');
+  article.append(main.querySelector('.concept-list'));lesson.append(article);rail.append(main.querySelector('.concept-side'));
+ }else if(board){
+  lesson.append($('optionBar'),board);
+  const doc=board.querySelector('.stage');
+  if(ed){
+    doc.querySelector('#previewTitle').innerHTML='<span class="file-mark">Ps</span> '+projects[currentId()].name+'.psd <span class="tab-info"></span>';
     doc.querySelector('.stage-head').insertAdjacentHTML('beforeend',cmdButton('directions',glyph('help'),'','doc-help','title="Project directions" aria-label="Project directions"'));
-   }
-   doc.insertAdjacentHTML('beforeend','<div class="ps-status">'+cmdIcon('zoomOut','Zoom out','minus')+cmdButton('actual','100%','','percent','id="zoomLabel" title="Actual size"')+cmdIcon('zoomIn','Zoom in','plus')+cmdButton('fit','Fit on Screen','','ps-fit')+'<span>640 px × 840 px</span><span class="status-right">RGB/8</span></div>');
+  }
+  doc?.insertAdjacentHTML('beforeend','<div class="ps-status">'+cmdIcon('zoomOut','Zoom out','minus')+cmdButton('actual','100%','','percent','id="zoomLabel" title="Actual size"')+cmdIcon('zoomIn','Zoom in','plus')+cmdButton('fit','Fit on Screen','','ps-fit')+'<span>640 px × 840 px</span><span class="status-right">RGB/8</span></div>');
+  if(currentId()==='field'&&activeExercise('field'))task.querySelector('.task-buttons').insertAdjacentHTML('beforeend',cmdButton('target','Show target','eye','task-info'));
+ }else{
+   lesson.classList.add('reading-pane');lesson.append(...Array.from(main.children));
  }
- updatePanelVisuals();
- applyZoom();requestAnimationFrame(applyZoom);
+ main.replaceChildren(lesson,rail);
+ if(data.page===1){
+   main.querySelectorAll('.selectable').forEach(el=>el.draggable=false);
+   if(data.walk.n!==3)main.querySelectorAll('[data-value-key]').forEach(el=>el.disabled=true);
+ }
+ updatePanelVisuals();sizeDock();
+ for(const el of main.querySelectorAll('[data-scroll]'))el.scrollTop=scrolls.get(el.dataset.scroll)||0;
+ keepVisible(main.querySelector('.layer.chosen'),main.querySelector('.layer-scroll'));
+ keepVisible(main.querySelector('.history-list [aria-pressed=true]'),main.querySelector('.property-content'));
+ if(board){applyZoom();requestAnimationFrame(applyZoom)}
 }
+function windowPanel(key){
+ if(key==='layers'){
+   if(!desktop.layers||deskState.layers){desktop.layers=true;deskState.layers=false}else desktop.layers=false;
+ }else{
+   const tab={adj:'Adjustments',props:'Properties',history:'History'}[key];
+   deskState.props=desktop.panels&&desktop.tab===tab&&!deskState.props;desktop.panels=true;desktop.tab=tab;
+ }
+ show();
+}
+
+
 function updatePanelVisuals(){
  for(const canv of main.querySelectorAll('[data-preset]')){
    const c=canv.getContext('2d');c.drawImage(planes[currentId()][projects[currentId()].stack.at(-1)],0,0,72,48);
    c.drawImage(planes[currentId()][projects[currentId()].target],0,-8,72,80);
  }
- const selected=main.querySelector('.layer-panel .chosen'),rows=$('stack');
- if(rows&&selected){const r=selected.getBoundingClientRect(),q=rows.getBoundingClientRect();if(r.bottom>q.bottom)rows.scrollTop+=r.bottom-q.bottom;}
-}
-function openJourney(){
- const done=scoresDone();
- openDialog('Course sections','<p>Use the three concept checks to unlock the demo and editing projects. The grade comes from Jazz Night.</p><div class="course-list">'+sequence.map((n,j)=>button('go',(j+1)+'. '+steps[n]+'<small>'+(done[n]?'Complete':lengthMinutes[n]+' min')+'</small>',n===data.page?'primary':'secondary','','data-page="'+n+'"')).join('')+'</div>');
 }
 function targetExample(){
  const id=currentId(),d=activeExercise(id),state={...original(),at:projects[id].target,clip:true,b:projects[id].amount};
@@ -1405,6 +1599,7 @@ function targetExample(){
  paint($('goalCanvas'),id,state)
 }
 function foldDock(key){
+ if(key==='adj')key='props';
  const area=deskState;
  area[key]=!area[key];
  if(key==='layers'&&!area[key])desktop.layers=true;
@@ -1412,18 +1607,7 @@ function foldDock(key){
  show();
  main.querySelector('[data-cmd="fold"][data-name="'+key+'"]')?.focus({preventScroll:true});
 }
-function windowPanel(key){
- if(key==='layers'){
-  if(!desktop.layers||deskState.layers){desktop.layers=true;deskState.layers=false}else desktop.layers=false;
- }else if(key==='adj'){
-   desktop.panels=true;deskState.adj=!deskState.adj;
- }else{
-   const t=key==='history'?'History':'Properties';
-   deskState.props=desktop.tab===t&&!deskState.props;
-   desktop.tab=t;desktop.panels=true;
- }
- show()
-}
+
 main.addEventListener('contextmenu',e=>{
  const target=e.target.closest('[data-stack]');
  if(target){
@@ -1435,14 +1619,14 @@ main.addEventListener('contextmenu',e=>{
 });
 main.addEventListener('dblclick',e=>{
  const sel=e.target.closest('.ps-tab.current');
- if(sel&&editing())foldDock(sel.dataset.name);
+ if(sel&&editing()&&data.page!==1)foldDock(sel.dataset.name==='layers'?'layers':'props');
 });
 function updateStudioLabel(){
  const field=main.querySelector('.tab-info');
  if(field&&editing())field.textContent=' @ '+($('zoomLabel')?.textContent||'100%')+' ('+(showOriginal?'Original':names[labNow().work.pick])+', RGB/8)';
 }
 function guideIntro(){
- return '<p><strong>Start with the project brief.</strong> Read the requested result and values. Use Directions or View brief for more detail. In a practice exercise, Show target lets you compare the intended result.</p><p>Open any application menu to explore its layout. Dimmed controls are unavailable in this task. Use a panel arrow to collapse or reopen it. Window restores a hidden panel. Choose Window → Workspace → Reset Essentials to reset the layout.</p>'
+ return '<p><strong>Read the brief on the right.</strong> Choose Course sections for a list of tasks and progress. In Open Mic, follow the gold outline. In Art Show, select the tools yourself.</p><p>Open any application menu to explore its layout. Dimmed controls are unavailable in this task. Switch between Properties, Adjustments and History with the tabs. Drag the divider up for a taller Layers panel, or down to expand the upper group. Use the arrow keys on the divider for small changes. Each panel scrolls separately. Window restores a hidden panel. Choose Window → Workspace → Reset Essentials to reset the layout.</p>'
 }
 
 
@@ -1462,6 +1646,7 @@ function closeMenus(restore=false){
  if(!menuLayer)return;
  menuLayer.replaceChildren();openRoot='';
  document.querySelectorAll('#appMenu [aria-expanded=true]').forEach(el=>el.setAttribute('aria-expanded','false'));
+ if(!home&&data.page===1&&data.walk.n===5)main.querySelector('[data-layer=adj]')?.classList.add('guide-glow');
  if(restore)menuAnchor?.focus({preventScroll:true});
  menuAnchor=null;
 }
@@ -1493,9 +1678,11 @@ function putMenu(id,anchor,x,y,parent,point,focus=true){
  popup.style.left=Math.max(5,x)+'px';
  popup.style.top=Math.max(5,Math.min(y,innerHeight-popup.offsetHeight-5))+'px';
  if(focus)popup.querySelector('button:enabled')?.focus({preventScroll:true});
+ if(data.page===1&&data.walk.n===5&&popup.querySelector('[data-cmd=clip]:enabled'))highlight(focus);
  popup.addEventListener('scroll',()=>{if(popup.nextElementSibling){while(popup.nextElementSibling)popup.nextElementSibling.remove();popup.querySelectorAll('[aria-expanded=true]').forEach(b=>b.setAttribute('aria-expanded','false'))}});
 }
 function pickLayer(key,focus=true){
+ if(walkCommand('pickLayer',{key}))return;
  if(!editing())return;
  const w=labNow().work;
  if(!layerOrder(currentId(),w).includes(key))return;
@@ -1506,6 +1693,7 @@ function pickLayer(key,focus=true){
  announce('Selected '+names[key]);
 }
 function toggleVisibility(key,solo=false){
+ if(walkCommand('visibility',{key}))return;
  const id=currentId();
  mutate(w=>{
   if(solo){
@@ -1533,6 +1721,7 @@ function addAdjustment(clipped=false){
  $('bNumber')?.select();
 }
 function toggleClip(){
+ if(walkCommand('clip'))return;
  if(!labNow()?.work.at)return;
  const create=!labNow().work.clip;
  mutate(w=>{w.clip=create;w.pick='adj'},'.chosen .pick',create?'Create Clipping Mask':'Release Clipping Mask');
@@ -1543,12 +1732,13 @@ function shortcutGuide(){
   ['V','Move · select artwork'],['H or hold Space','Pan a zoomed poster'],['Z','Zoom in'],[altKey+' + click with Zoom','Zoom out'],['I','Sample a color'],[modifier+' + 0 / 1','Fit / actual size'],
   [modifier+' + '+altKey+' + G','Create or release clipping mask'],[modifier+' + [ / ]','Move selected adjustment down / up'],
   [modifier+' + Z','Undo'],[modifier+' + Shift + Z','Redo'],['F7','Toggle Layers'],['Shift + F10','Open the focused layer menu'],
-  [modifier+' + S','Save a full project or download practice progress'],[modifier+' + Shift + S','Save and compare a project']
+  [modifier+' + S','Open the copy question or the progress menu'],[modifier+' + Shift + S','Save and compare a project']
  ].map(([key,t])=>'<dt>'+key+'</dt><dd>'+t+'</dd>').join('')+'</dl><p class="mini">If your browser uses a shortcut, choose the same command from the menu.</p>');
 }
 function runCmd(cmd,el){
  const id=currentId(),ed=editing(),l=labNow(),w=l?.work;
  const menu=el?.dataset||{};
+ if(walkCommand(cmd,menu))return;
  if(cmd==='submenu'){putMenu(menu.sub,el,undefined,undefined,el.closest('.dropdown'));return}
  if(cmd==='openMenu'){
    if(openRoot===menu.menu)closeMenus(true);else putMenu(menu.menu,el);
@@ -1576,7 +1766,7 @@ function runCmd(cmd,el){
   case 'tool':return changeTool(menu.name);
   case 'toolsToggle':desktop.tools=!desktop.tools;updateToolControls();applyZoom();return;
   case 'fit':case 'actual':case 'zoomIn':case 'zoomOut':return zoomView(cmd);
-  case 'resetPanels':resetDesktop();show();return;
+  case 'resetPanels':resetDesktop();data.split=37;show();return;
  }
  if(!ed)return;
  const h=journal[id],order=projects[id].stack;
@@ -1608,7 +1798,7 @@ function runCmd(cmd,el){
   case 'resetValues':return mutate(s=>{s.b=0;s.c=0},null,'Reset adjustment');
   case 'remove':
     if(!w.at)return;
-    desktop.tab='Properties';deskState.props=true;deskState.adj=false;
+    desktop.tab='Adjustments';deskState.props=false;deskState.adj=false;
     return mutate(s=>{s.pick=s.at;s.at=null;s.b=0;s.c=0;s.clip=false;s.hidden=s.hidden.filter(k=>k!=='adj')},null,'Delete adjustment');
   case 'undo':return navigateHistory(h.past.length-1);
   case 'redo':return navigateHistory(h.past.length+1);
@@ -1616,7 +1806,8 @@ function runCmd(cmd,el){
   case 'reset':return handleEdit('resetLab',el||{dataset:{}});
   case 'layersToggle':if(deskState.layers){deskState.layers=false;desktop.layers=true}else desktop.layers=!desktop.layers;show();return;
   case 'panelToggle':desktop.panels=!desktop.panels;show();return;
-  case 'tab':deskState.props=false;desktop.panels=true;desktop.tab=menu.name;show();return;
+  case 'tab':deskState.props=false;desktop.panels=true;desktop.tab=menu.name;show();
+   main.querySelector('[data-cmd="tab"].current')?.focus({preventScroll:true});return;
  }
 }
 document.addEventListener('pointerdown',e=>{
@@ -1645,6 +1836,11 @@ menuLayer.addEventListener('pointerover',e=>{
 function openLayerContext(row,x,y){
  const key=row.dataset.layer;
  const r=row.getBoundingClientRect();
+ if(data.page===1){
+   if(data.walk.n===5&&key==='adj')putMenu('context',row,x??r.left+24,y??r.top+22);
+   else{walkNote('Follow the highlighted step first.');highlight()}
+   return;
+ }
  pickLayer(key,false);
  putMenu('context',main.querySelector('.chosen .pick'),x??r.left+24,y??r.top+22);
 }
@@ -1690,6 +1886,10 @@ function menuKeys(e){
 document.addEventListener('keydown',e=>{
  if(modal.open)return;
  if(openRoot){menuKeys(e);return}
+ if(home)return;
+ if(data.page===1&&data.walk.n===3&&e.key==='Enter'&&e.target.matches('[data-value-key]')){
+   e.preventDefault();walkCheck();return;
+ }
  const key=e.key.toLowerCase(),mod=e.metaKey||e.ctrlKey;
  const typing=e.target.matches('input,textarea,select,[contenteditable]')&&!['checkbox','radio'].includes(e.target.type);
  const workspaceCommand=key==='f7'||(mod&&(key==='s'||(e.altKey&&(key==='g'||e.code==='KeyG'))));
@@ -1701,7 +1901,7 @@ document.addEventListener('keydown',e=>{
  if(!mod&&!e.altKey&&e.key==='?'){e.preventDefault();shortcutGuide();return}
  if(mod&&key==='s'){
    e.preventDefault();
-   if(editing()&&!activeExercise(currentId()))saveProject();else downloadProgress();
+   if(editing()&&!activeExercise(currentId()))saveProject();else fileMenu();
    return;
  }
  if(!main.querySelector('.viewport'))return;
@@ -1740,12 +1940,12 @@ function openDialog(title,body,wide=false){
   modal.showModal();modal.scrollTop=0;
 }
 function rubric(){
- openDialog('Goal & success criteria','<h3>Fix the Subject, Not the Background</h3><p>I can brighten one subject on a new poster, keep the rest of the design intact, save an editable project, and tell exactly what changed.</p>'+
+ openDialog('Goal & success criteria','<h3>Fix the Subject, Not the Background</h3><p>I can brighten one subject on a new poster, keep the rest of the design intact, choose an editable copy, and tell exactly what changed.</p>'+
  '<h3>Jazz Night · 100 points</h3><p>Earn 25 points for each check. Meet all four on the same attempt to show mastery.</p><ol>'+
  '<li><b>Brighten the saxophone.</b> Use a visible Brightness/Contrast adjustment at Brightness +25 and Contrast 0. The saxophone must look brighter.</li>'+
  '<li><b>Protect the poster.</b> Clip the adjustment to the saxophone. Keep the spotlight, blue curtain, and lettering as they were.</li>'+
- '<li><b>Keep it editable.</b> Save a layered project with the artwork and its separate adjustment.</li>'+
- '<li><b>Verify the changes.</b> Compare your save with the original. Select every detail that actually changed, including any mistakes.</li></ol>'+
+ '<li><b>Keep it editable.</b> Keep a separate adjustment layer and choose the editable copy in the knowledge check.</li>'+
+ '<li><b>Verify the changes.</b> Compare your edit with the original. Select every detail that actually changed, including any mistakes.</li></ol>'+
  '<p>Practice is for learning. Your highest complete Jazz Night score counts. You can revise and retry for full credit.</p><div class="modal-actions">'+button('close','Return to lesson')+'</div>');
 }
 function help(){
@@ -1754,16 +1954,16 @@ function help(){
  '<li><b>Adjust.</b> Choose Layer → New Adjustment Layer → Brightness/Contrast. Choose whether to clip, then select OK. You can also add an adjustment with the half-filled circle under Layers. Edit the values in Properties.</li>'+
  '<li><b>Reorder.</b> Drag the adjustment onto the layer it belongs above, or select the adjustment and use Layer → Arrange.</li>'+
  '<li><b>Clip.</b> Right-click the adjustment and choose Create Clipping Mask. You can also hold Alt or Option and click the line below it.</li>'+
- '<li><b>Finish.</b> Choose Check work for an exercise. For a project, use Save & compare, choose a format, and identify every visible change.</li></ol>'+
+ '<li><b>Finish.</b> Choose Check work for an exercise. For a project, choose Check editability, answer the question, then identify every change. Poster saves are simulated.</li></ol>'+
  '<h3>Inspect the artwork</h3><p>Zoom (Z) enlarges a detail. Alt-click or Option-click to zoom out. Drag with Hand (H) or hold Space to pan. Use the Eyedropper (I) to compare colors. Double-click Hand to fit the artwork.</p>'+
  '<p>Right-click a layer, select its menu button, or use Shift+F10. Window reopens closed panels. Save & resume lets you move between computers.</p>'+
  '<div class="modal-actions">'+button('close','Back to lesson')+'</div>');
 }
 
 function fileMenu(){
- openDialog('Save & resume','<p>'+(persistent?'This browser saves your work automatically on this device. Anyone using the same browser profile may see the latest session.':'Automatic storage is unavailable here. Download a progress file before you close the lesson.')+'</p><p>Download a copy to move between computers or to keep separate student sessions. Open this lesson, then load the progress file to continue.</p>'+
- '<div class="modal-actions">'+button('export','Save progress file','primary','down')+button('load','Load a file','secondary','folder')+'</div>'+
- '<p class="mini space-top">The JSON file saves your progress. To work without internet, open the separate offline HTML lesson and choose Load a file.</p>'+
+ openDialog('Save & resume',(home?'':button('pause','Pause lesson','primary wide','pause'))+'<p>'+(persistent?'This browser saves automatically. Pause to return to the welcome screen. Choose Resume to continue. Anyone using this browser profile may see the latest session.':'Automatic storage is unavailable here. Download a progress file before you close the lesson.')+'</p><p>To switch devices, download your progress file. Open this lesson on the other device and choose Load progress.</p>'+
+ '<div class="modal-actions">'+button('export','Save progress file','primary','down')+button('load','Load progress','secondary','folder')+'</div>'+
+ '<p class="mini space-top">The JSON file saves your progress. To work without internet, open the separate offline HTML lesson and choose Load progress.</p>'+
  '<div class="modal-actions">'+button('resetCourse','Start a fresh session','danger')+'</div>');
 }
 function downloadProgress(){
@@ -1771,7 +1971,7 @@ function downloadProgress(){
  const a=document.createElement('a');
  a.href=url;a.download='Layer_Logic_Progress_'+new Date().toISOString().slice(0,10)+'.json';
  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
- modal.close();toast('Progress file prepared. Use Load a file to resume your work.');
+ modal.close();toast('Progress file prepared. Use Load progress to resume your work.');
 }
 let pendingLoad;
 $('importProgress').addEventListener('change',async event=>{
@@ -1786,10 +1986,11 @@ $('importProgress').addEventListener('change',async event=>{
   openDialog('Choose a course progress file','<p>Open the JSON file downloaded from this Layer Logic lesson. Your current progress is safe.</p><div class="modal-actions">'+button('load','Choose another file')+'</div>');
  }finally{event.target.value=''}
 });
-function startSession(next){
+function startSession(next,fresh=false){
  stopLesson();modal.close();data=next;pendingLoad=null;
  Object.keys(projects).forEach(clearHistory);resetDesktop();
- show(true);announce('Session loaded');
+ if(fresh){remember();welcome();announce('Fresh session ready')}
+ else{go(data.page);announce('Session loaded')}
 }
 function zoom(ref){
  const src=$(ref);
@@ -1803,6 +2004,10 @@ document.addEventListener('input',event=>{
 document.addEventListener('change',event=>{
  const el=event.target;
  if(el.dataset.valueKey){changeValue(el,true);return}
+ if(el.name==='format'&&$('formatError'))$('formatError').textContent='';
+ if(el.name==='prediction'&&data.page===1){
+   data.walk.choice=Number(el.value);data.walk.error=false;$('walkNote').hidden=true;remember();highlight();return;
+ }
  if(el.id==='clip'){
    const checked=el.checked;
    mutate(w=>{w.clip=checked;w.pick='adj'},'#clip',checked?'Create Clipping Mask':'Release Clipping Mask');
@@ -1832,10 +2037,16 @@ document.addEventListener('click',event=>{
     announce('Confidence rating saved');
     if(data.page===5&&data.pre){show();main.querySelector('.optional').open=true;main.querySelector('.rating[aria-pressed=true]').focus({preventScroll:true})}
     break;
-  case 'predict':predict();break;
-  case 'replay':data.demo=0;data.demoValue=38;show(true);break;
-  case 'demoNext':if(data.demo===6)go(2);else{data.demo=demoOrder[demoOrder.indexOf(data.demo)+1];if(data.demo===6)data.demoDone=true;show(true)}break;
-  case 'demoPrev':if(data.demo>0)data.demo=demoOrder[demoOrder.indexOf(data.demo)-1];show(true);break;
+  case 'begin':go(data.page);break;
+  case 'preview':preview(el.getAttribute('aria-pressed')!=='true');break;
+  case 'welcome':case 'pause':welcome();break;
+  case 'inspect':inspectPart(Number(el.dataset.part));break;
+  case 'mapGo':if(+el.dataset.page===7&&conceptCount()<3)data.concepts.part=nextConcept();go(+el.dataset.page);break;
+  case 'chapter':data.concepts.part=Number(el.dataset.part);go(7);break;
+  case 'replay':data.walk={...walkData(),high:data.walk.high};go(1);break;
+  case 'walkCheck':walkCheck();break;
+  case 'walkBack':walkNext(-1);break;
+  case 'locate':highlight(true);break;
   case 'rubric':rubric();break;
   case 'help':help();break;
   case 'review':review(Number(el.dataset.review));break;
@@ -1848,7 +2059,7 @@ document.addEventListener('click',event=>{
   case 'restore':if(pendingLoad)startSession(pendingLoad);break;
   case 'resetCourse':
     openDialog('Start a fresh session?','<p>This clears the current progress on this browser, including scores. Keep a downloaded progress file if you plan to return.</p><div class="modal-actions">'+button('close','Cancel','secondary')+button('startFresh','Clear & start over','danger')+'</div>');break;
-  case 'startFresh':startSession(init());break;
+  case 'startFresh':startSession(init(),true);break;
   case 'print':printReport();break;
   case 'close':modal.close();break;
   default:handleEdit(a,el);
@@ -2021,7 +2232,9 @@ function focusKnowledge(){
  const node=$('checkHint')||$('knowledge');
  if(!node)return;
  node.focus({preventScroll:true});
- if(node.getBoundingClientRect().bottom>innerHeight||node.getBoundingClientRect().top<0)node.scrollIntoView({block:'nearest'});
+ const rail=node.closest('.brief-rail');
+ if(rail&&rail.scrollHeight>rail.clientHeight)keepVisible(node,rail);
+ else if(node.getBoundingClientRect().bottom>innerHeight||node.getBoundingClientRect().top<0)node.scrollIntoView({block:'nearest'});
 }
 function openCheck(jump=true){
  if(!player||currentClip().mode==='pass')return;
@@ -2143,7 +2356,7 @@ async function launch(){
  document.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon));
  try{
   await Promise.all([sprite.decode(),document.fonts.load('700 100px Poster'),document.fonts.load('700 16px "DM Sans"'),document.fonts.load('400 16px "DM Sans"')]);
-  createPlanes();show();
+  createPlanes();remember();welcome();
  }catch(err){
   main.innerHTML='<div class="card"><h2>Open the complete course file</h2><p>Download the HTML file and open it in a current browser. The poster artwork could not load here.</p></div>';
   console.error(err);

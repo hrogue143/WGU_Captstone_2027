@@ -1,30 +1,33 @@
 # CurioForge Layer Logic Studio
 
-[Open the lesson in your browser](https://hrogue143.github.io/WGU_Captstone_2027/)
+[Start or resume the lesson](https://hrogue143.github.io/WGU_Captstone_2027/)
 
-**Fix the Subject, Not the Background** is a self-paced, approximately 60-minute lesson for students who can find their way around a Photoshop workspace and want practice making independent editing decisions. You can complete the course in a desktop browser without installing Photoshop or signing in.
+**Fix the Subject, Not the Background** is a self-paced, 60-minute introduction to brightening a single subject with a clipped adjustment layer. Students work in a browser simulation of a Photoshop 2025 workspace. No Photoshop installation or account is required.
 
-## Getting started
+## Student guide
 
-1. Compare the two Open Mic posters. Identify every part that got brighter.
-2. Watch three silent videos or read the study notes. Each check provides immediate feedback. Pass all three to open the demo and editing projects.
-3. Follow the Open Mic demo, practice on Art Show and troubleshoot Field Day.
-4. Complete the Jazz Night brief. Save a layered project in the simulation and compare it with the original. Grade your work, review the feedback and retry as needed.
+The welcome screen includes a working preview. Toggle the microphone adjustment and watch the curtain. Choose **Start course** or **Resume**. The right-hand brief shows the current task and overall progress. Open **Course sections** in the header to see each activity, its status, and where to continue.
 
-Open **Success criteria** for the four checks that determine your grade. Each earns 25 points. Your highest complete Jazz Night attempt counts. **My results** shows your progress and offers a printable report.
+1. **Spot the change · 3 minutes** — Compare two Open Mic posters and identify what changed.
+2. **Learn the concepts · 7 minutes** — Watch the three silent lessons or use the study notes. Pass the three checks to unlock the workspace activities.
+3. **Open Mic demo · 5 minutes** — Follow the gold outline through eight steps. Use **Show me where** to locate a control. Reduced motion uses a steady outline.
+4. **Art Show · 15 minutes** — Complete three exercises and edit a full poster independently.
+5. **Field Day · 10 minutes** — Fix two practice edits, then repair the misplaced adjustment.
+6. **Jazz Night · 15 minutes** — Complete a new client brief and submit a comparison.
+7. **My results · 5 minutes** — Review feedback and next steps. Print the report if needed.
 
-## Using the workspace
+## Editing and grading
 
-The menu layout follows the English Windows Photoshop 2025 reference used in CurioForge Menu Madness. Some options vary by version and installed plugins. Dimmed controls indicate actions outside the current task. Click panel headings to collapse or expand them. Open the Window menu to restore a hidden panel.
+Select the Properties, Adjustments or History tabs above Layers. Drag the divider up to give Layers more room or down to expand the upper group. Focus the divider and use the arrow keys to resize. Double-click or press Enter to restore its default position. Both areas scroll independently. Right-click a layer, use its three-dot button or press Shift+F10 to open its menu.
 
-In a project, you can use the Layer menu, Adjustments panel or half-filled circle under Layers to add a Brightness/Contrast adjustment. Open a layer's context menu with a right-click or Shift+F10. The workspace simulates editing and saving. It does not create a native PSD.
+**Check editability** asks which copy keeps an adjustment available for future revisions. The choice is simulated and does not write an image file. Practice questions give immediate feedback. Jazz Night evaluates the copy choice together with the edit and comparison. Each of four criteria is worth 25 points. Your best single attempt counts.
 
-## Saving your work
+## Pausing and returning
 
-Progress stays in the current browser profile when local storage is available. Use **Save & resume** to save a progress file before switching computers, browsers or versions. On a shared device, protect your work by using a separate browser profile. The lesson has no sign-in, remote gradebook or progress upload.
+Use **Save & resume → Pause lesson** to return to the welcome screen. Your progress stays in this browser when local storage is available. On a shared device, use a separate profile. Before switching devices, download a progress file from **Save & resume** and choose **Load progress** on the next device. **Start a fresh session** asks for confirmation and clears the local attempt. There is no remote gradebook.
 
-## Project files
+## Hosting
 
-Serve the repository root as a static site. The entry point is `index.html`. The course uses `studio.js`, `studio.css`, local artwork and fonts in `assets/`, and three WebM lessons in `media/`. The videos run for 60, 75 and 90 seconds. The third lesson pauses at 0:55 for a prediction. Keep that cue aligned when replacing the videos. Font notices are in `FONT-LICENSES.txt`.
+Serve the repository root as a static site. The course uses index.html, studio.js, studio.css, local artwork and fonts in assets/ and three silent WebM lessons in media/. The clips run for 60, 75 and 90 seconds. The third pauses at 0:55 for a prediction. Keep the cue aligned when adding narration. Font notices are in FONT-LICENSES.txt.
 
 CurioForge is an independent educational simulation. Adobe and Photoshop are trademarks of Adobe. This project is unaffiliated with Adobe.
