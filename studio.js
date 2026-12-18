@@ -6,9 +6,9 @@ const projects = {
   mic: {name:'Open Mic', target:'mic', amount:30, stack:['type','mic','curtain'], paper:'#113f4d'},
   art: {name:'Art Show',target:'brush',amount:20,stack:['type','brush','wall'],paper:'#24545f'},
   field: {name:'Field Day',target:'runner',amount:15,stack:['type','trophy','runner','track'],paper:'#154670'},
-  jazz: {name:'Jazz Night',target:'sax',amount:25,stack:['type','light','sax','blue'],paper:'#142b54'}
+  jazz: {name:'Jazz Night',target:'sax',amount:25,stack:['logo','headline','details','stars','notes','sax','shadow','light','floor','blue'],paper:'#142b54'}
 };
-const names = {mic:'Microphone', curtain:'Curtain', type:'Lettering', brush:'Paintbrush', wall:'Blue wall', trophy:'Trophy',runner:'Runner',track:'Track',sax:'Saxophone',light:'Spotlight',blue:'Blue curtain',adj:'Brightness/Contrast'};
+const names = {mic:'Microphone', curtain:'Curtain', type:'Lettering', brush:'Paintbrush', wall:'Blue wall', trophy:'Trophy',runner:'Runner',track:'Track',sax:'Saxophone',spare:'Brightness/Contrast 2',light:'Spotlight',blue:'Blue curtain',adj:'Brightness/Contrast'};
 const W=640,H=840, planes={};
 const sprite=document.getElementById('sprites');
 function surface(w=W,h=H){
@@ -114,6 +114,123 @@ function drawSpotlight(c){
   c.ellipse(0,0,78,110,0,0,Math.PI*2);c.fill();
   glint(c,-8,0,54,'#f5aa50');c.restore();
 }
+
+// All three briefs use the same ten roles. The subject key stays stable across forms.
+const clients=[
+ {name:'Jazz Night',subject:'Saxophone',curtain:'Blue Curtain',symbol:'Musical Notes',venue:'CONCERT HALL',time:'SAT   /   7 PM',ink:'#132747',mid:'#285492',pop:'#ffc45f',glow:'#378795'},
+ {name:'Talent Showcase',subject:'Electric Guitar',curtain:'Indigo Curtain',symbol:'Musical Notes',venue:'MAIN STAGE',time:'FRI   /   6 PM',ink:'#251846',mid:'#634181',pop:'#ffbd7a',glow:'#b85566'},
+ {name:'Spring Production',subject:'Theater Mask',curtain:'Teal Curtain',symbol:'Musical Notes',venue:'AUDITORIUM',time:'THU   /   7 PM',ink:'#082d39',mid:'#0f656a',pop:'#ffcf84',glow:'#c65e38'}
+];
+const clientKeys=projects.jazz.stack;
+function artLabel(v,k){
+ const f=clients[v];
+ return ({logo:'School Logo',headline:f.name+' Title',details:'Event Details',stars:'Decorative Stars',notes:f.symbol,sax:f.subject,shadow:f.subject+' Shadow',light:'Spotlight',floor:'Stage Floor',blue:f.curtain})[k];
+}
+function drawProp(c,v){
+ const path=(d,color,border,width=4)=>{
+   const p=new Path2D(d);c.fillStyle=color;c.fill(p);
+   if(border){c.strokeStyle=border;c.lineWidth=width;c.stroke(p)}
+ };
+ const shade=(x1,y1,x2,y2,...stops)=>{
+   const g=c.createLinearGradient(x1,y1,x2,y2);
+   stops.forEach((s,i)=>g.addColorStop(i/(stops.length-1),s));return g;
+ };
+ c.translate(320,470);c.lineJoin='round';c.save();
+ if(v===0){
+  c.rotate(.15);c.filter='brightness(76%)';c.drawImage(sprite,673,619,501,635,-179,-229,365,463);
+ }else if(v===1){
+  c.rotate(.715);c.scale(.94,.94);
+  const metal='#c4ad84',dark='#361632';
+  const body='M-45 8 C-84 -60 -98 -4 -80 50 C-55 121 -153 110 -139 195 C-126 271 -37 258 0 258 C56 258 134 273 142 186 C149 113 78 102 92 47 Q112 -32 65 20 Q30 68 -45 8Z';
+  c.save();c.translate(0,11);path(body,'#531827',dark,6);c.restore();
+  path(body,shade(-130,35,125,235,'#e67c45','#b43127','#912232'),dark,6);
+  path('M-63 75 Q-43 100 -67 139 Q-111 184 -76 205 Q-54 221 -25 186 L35 200 Q92 175 58 135 Q23 112 62 61 Q25 84 -63 75Z','#d8b978',dark);
+  path('M-28 112 L-15 -210 L18 -210 L28 112Z','#462b37','#1c1932');
+  for(let i=-178;i<102;i+=18)fill(c,metal,-18-(i+178)*.03,i,36+(i+178)*.06,2);
+  for(let y of [-158,-104,-51,5,56])disc(c,metal,0,y,4);
+  path('M-17 -190 L-33 -252 Q-28 -296 9 -281 L37 -258 L18 -190Z','#b03c27',dark);
+  for(let i=0;i<3;i++)for(let x of [-1,1])disc(c,metal,x*(33-i*3),-260+i*20,7);
+  for(let y of [105,137,175]){
+    fill(c,dark,-38,y,76,19);fill(c,metal,-32,y+3,64,11);
+  }
+  for(let j=-2.5;j<=2.5;j++)fill(c,'#edd29e',j*5.25,-206,1.4,389);
+  for(let [x,y] of [[91,156],[105,185],[82,205]]){disc(c,dark,x,y,11);disc(c,metal,x-2,y-2,7)}
+  path('M-113 204 Q-137 172 -97 144 Q-117 171 -113 204Z','#e78355');
+ }else{
+  c.rotate(-.18);
+  const edge='#44203d',gilt='#d58b37',cream='#edd196';
+  const face='M-200 -165 Q-91 -127 0 -195 Q91 -127 200 -165 C175 -92 193 -10 149 75 Q78 207 0 217 Q-78 207 -149 75 C-193 -10 -175 -92 -200 -165Z';
+  c.save();c.translate(7,13);path(face,edge,edge,8);c.restore();
+  path(face,shade(-160,-120,163,100,cream,gilt,'#a53c27'),edge,8);
+  path('M0 -190 Q90 -125 194 -161 Q173 -102 174 -61 Q143 26 0 54Z','#70233b');
+  path('M0 -190 Q-76 -132 -190 -161 L-168 -98 Q-68 -122 0 -60Z','#b55735');
+  path('M0 -125 L-36 23 L0 48 L42 29 L16 22Z','#86342d');
+  path('M0 -124 L-34 22 L0 34Z',cream);
+  for(let flip of [1,-1]){
+   c.save();c.scale(flip,1);
+   path('M33 -43 Q88 -107 150 -75 Q88 7 33 -43Z','#221935',gilt,6);
+   path('M32 -77 Q65 -149 145 -117 Q83 -125 32 -77Z',cream);
+   path('M96 -17 L106 16 L125 25 L101 30 L84 56 L87 28 L65 17 L89 14Z',cream);
+   c.restore();
+  }
+  path('M-114 50 Q0 130 114 50 Q14 248 -114 50Z',edge,gilt,6);
+  path('M-81 76 Q0 119 81 76 Q0 148 -81 76Z',cream);
+  glint(c,0,-143,32,cream);
+ }
+ c.restore();
+}
+function configureClient(){
+ const v=data.client.variant,f=clients[v],p=projects.jazz;
+ steps[4]=p.name=f.name;
+ const layer=planes.jazz={};
+ for(const k of clientKeys){
+   names[k]=artLabel(v,k);
+   const a=layer[k]=surface(),c=a.getContext('2d');
+   const gold=f.pop,white='#ffedca';
+   if(k==='blue'){
+    fill(c,f.ink,0,0,W,H);
+    for(let x=-80;x<700;x+=80){
+      const g=c.createLinearGradient(x,0,x+80,0);
+      g.addColorStop(0,f.ink);g.addColorStop(.64,f.mid);g.addColorStop(1,f.ink);
+      fill(c,g,x,0,80,H);
+    }
+   }else if(k==='floor'){
+     fill(c,f.ink,0,690,W,150);fill(c,gold,0,690,W,4);
+     for(let i=0;i<15;i++)shape(c,f.mid,[[i*50,695],[i*50+2,695],[i*72-123,746],[i*72-130,746]]);
+     fill(c,gold,32,753,576,2);
+   }else if(k==='light'){
+     const g=c.createRadialGradient(320,360,10,320,460,221);
+     g.addColorStop(0,gold);g.addColorStop(1,f.glow);
+     disc(c,g,320,460,216);
+     c.strokeStyle=gold;c.lineWidth=2;
+     for(let r of [224,230]){c.beginPath();c.arc(320,460,r,0,Math.PI*2);c.stroke()}
+   }else if(k==='logo'){
+     disc(c,gold,61,52,31);disc(c,f.ink,61,52,26);letters(c,'EA',43,64,36,23,gold);
+   }else if(k==='headline'){
+     const t=f.name.toUpperCase();
+     letters(c,t,34,213,579,116,f.ink);letters(c,t,30,206,579,116,gold);
+   }else if(k==='details'){
+     smallText(c,'EAST ASCENSION HIGH SCHOOL',112,59,332,white);
+     smallText(c,'PRESENTS',497,59,110,gold);
+     letters(c,f.venue,34,808,290,33,white);
+     letters(c,f.time,391,808,214,33,gold);
+   }else if(k==='stars'){
+     for(const pt of [[66,295,32],[501,663,24],[576,430,32],[120,575,18],[565,260,13],[70,651,13],[145,260,11]])glint(c,...pt,white);
+   }else if(k==='notes'){
+     for(const [x,y,r,t] of [[57,454,-.2,1],[532,345,.18,.81],[550,598,.24,1.03]]){
+      c.save();c.translate(x,y);c.rotate(r);c.scale(t,t);
+      shape(c,gold,[[0,-51],[45,-67],[45,-49],[0,-33]]);
+      for(let i of [0,1]){fill(c,gold,40*i,-48-15*i,5,51);c.beginPath();c.ellipse(40*i-7,-15*i,13,9,-.45,0,Math.PI*2);c.fillStyle=gold;c.fill()}
+      c.restore();
+     }
+   }else if(k==='shadow'){
+     c.drawImage(layer.sax,13,17);c.globalCompositeOperation='source-in';fill(c,'rgba(17,10,38,.58)',0,0,W,H);
+     c.globalCompositeOperation='source-over';c.beginPath();c.ellipse(320,720,156,13,0,0,2*Math.PI);c.fillStyle='#070d2090';c.fill();
+   }else if(k==='sax')drawProp(c,v);
+ }
+}
+
+
 function createPlanes(){
   const tiles={
     mic:[130,0,390,618,168,211,321,513,.25],
@@ -122,6 +239,7 @@ function createPlanes(){
     sax:[673,619,501,635,143,213,414,526,.15]
   };
   for(const [id,config] of Object.entries(projects)){
+    if(id==='jazz')continue;
     planes[id]={};
     for(const layer of config.stack){
       const src=surface();
@@ -162,6 +280,7 @@ function paint(canvas,id,state){
     if(state.hidden.includes(key))continue;
     let art=planes[id][key];
     if(affected(id,state,key))art=adjusted(art,state.b,state.c);
+    if(state.extra&&!state.hidden.includes('spare'))art=adjusted(art,-20,28);
     c.drawImage(art,0,0);
   }
 }
@@ -170,6 +289,7 @@ function thumbnail(canvas,id,key){
   ctx.fillStyle='#28364d';ctx.fillRect(0,0,64,60);
   if(key==='type')ctx.drawImage(src,10,55,620,188,1,15,62,30);
   else if(key==='trophy')ctx.drawImage(src,449,556,162,166,2,3,60,54);
+  else if(id==='jazz'&&key!=='sax')ctx.drawImage(src,0,0,64,60);
   else if(key==='light')ctx.drawImage(src,0,208,235,246,0,0,64,60);
   else if(key===projects[id].target)ctx.drawImage(src,38,195,565,550,1,1,62,58);
   else ctx.drawImage(src,0,0,64,60);
@@ -209,11 +329,21 @@ const exercises={
    example:'Start with the adjustment above Runner. Choose Create Clipping Mask and check that the track returns to its original color.'}
  ]
 };
+exercises.field.push({
+ title:'Repair a team submission',
+ brief:'Return a complete poster with <strong>only the runner</strong> brighter. Keep all artwork visible and exactly one editable adjustment at <strong>+15</strong> Brightness and <strong>0</strong> Contrast. The track, trophy and lettering must match the original.',
+ start:{at:'trophy',clip:true,b:-18,c:-25,pick:'adj',hidden:['type'],extra:true},
+ pass:s=>s.at==='runner'&&s.clip&&s.b===15&&s.c===0&&!s.hidden.length&&!s.extra,
+ why:'You restored the lettering, removed the extra correction, fixed both values and confined the remaining edit to Runner. Each repair solves a separate problem.',
+ hint:'Check the lettering’s eye first. Look for an extra adjustment affecting the whole poster. Remove Brightness/Contrast 2, then check the target and both values of the remaining adjustment.',
+ example:'Drag Brightness/Contrast 1 onto Runner. Check for a clipping arrow and set +15 and 0. Compare the trophy and track with Original.'
+});
 function makeExercise(id,i){
  const list=exercises[id];
  return {index:i,misses:0,work:{...original(),...JSON.parse(JSON.stringify(list[i]?.start||{}))},response:null,mode:'edit',answer:[]};
 }
 function activeExercise(id){
+ if(data.replay?.id===id)return data.replay.lab;
  const ex=data.practice[id];
  return ex&&ex.index<exercises[id].length?ex:null;
 }
@@ -234,13 +364,14 @@ function runExercise(action){
  }else if(action==='retryDrill'){
   l.response=null;show(true);
  }else if(action==='nextDrill'&&l.response===true){
+  if(data.replay?.id===id)return go(5);
   data.practice[id]=makeExercise(id,l.index+1);
   clearHistory(id);show(true);
  }
 }
 
 const steps=['Spot the change','Open Mic demo','Art Show','Field Day','Jazz Night','My results','Open Mic challenge','Learn the concepts'];
-const lengthMinutes=[3,5,15,10,15,5,0,7];
+const lengthMinutes=[5,7,9,8,15,5,0,8];
 const pathIds=['','mic','art','field','jazz','','mic',''];
 const criteria=['Brighten the subject','Protect the poster','Keep it editable','Verify the changes'];
 const reviewNames=['Check brightness','Limit the edit','Save with layers','Compare details'];
@@ -283,11 +414,110 @@ function conceptSummary(){
 }
 
 
-const rememberKey='curioforge.layer-studio.v2';
+
+// Small ungraded matched checks. Feedback waits until the second check is complete.
+const domains=['Identify the subject','Editable adjustments','Brightness and contrast','Clipping masks','Editable copies'];
+const surveys={
+ pre:[
+ ['A team poster has separate layers for a stadium, a cyclist and a caption. Only the rider needs to be lighter. Which layer should you locate first?',['Stadium','Cyclist','Caption'],1],
+ ['A photographer might change the exposure correction tomorrow. Which approach lets her return to the same controls?',['Use an adjustment layer','Paint highlights on the original photo','Merge all visible layers'],0],
+ ['A picture is too dark. The difference between dark and light tones is already right. Which change best matches the request?',['Increase Contrast only','Decrease Brightness only','Increase Brightness and leave Contrast alone'],2],
+ ['A correction sits above a vase, with a wall below both. What should happen when you clip that correction to the vase?',['Only the wall changes','Only the vase changes','Both layers change'],1],
+ ['You need to reopen a poster and adjust one effect next week. Which handoff keeps that possible?',['A screenshot','A flattened JPEG','A PSD with the adjustment layer intact'],2]
+ ],
+ post:[
+ ['A yearbook cover has separate layers for a portrait, a masthead and a hallway. The face is too dark. Which layer do you need to find?',['Masthead','Hallway','Portrait'],2],
+ ['A client wants to turn a correction off for comparison while preserving the photograph. How should you build the edit?',['Replace the original pixels','Apply the correction on its own adjustment layer','Paint a lighter version over the photo'],1],
+ ['A jacket looks too flat. Increase the separation between its highlights and shadows while leaving the Brightness setting alone. What should you do?',['Increase Contrast','Increase Brightness','Decrease Contrast'],0],
+ ['A correction above a violin also brightens the rehearsal room underneath it. How can you limit it to the violin?',['Hide the room','Move the correction to the very top','Clip the correction to the violin directly below it'],2],
+ ['An editor needs to change a previous correction without rebuilding it. Which file should you give them?',['A layered PSD with the correction intact','A JPEG proof','A flattened PSD'],0]
+ ]
+};
+const areas=['Inspect the artwork','Submit a first proof','Respond to the client','Verify and deliver'];
+const partPoints=[15,40,25,20],cuts=[0,3,7,10,12];
+const weights=[5,5,5,10,5,10,15,10,10,5,10,10];
+const standards=['Select the requested subject','Hide and restore the subject','Identify all protected artwork','Create a Brightness/Contrast adjustment','Position it directly above the subject','Match both proof settings','Clip the proof to the subject','Revise the same adjustment','Match both revision settings','Preserve all other artwork and visibility','Toggle the edit and report every difference','Choose an editable handoff'];
+const essentials=['The intended subject visibly brightens','The rest of the poster stays unchanged','The same adjustment stays editable in the handoff','The revised settings and clipping match the request'];
+function freshCheck(){return {a:[null,null,null,null,null],pos:0,done:false}}
+function freshJob(variant=0){
+ return {variant,work:starting('jazz'),mode:'edit',phase:0,serial:0,chosen:null,protected:[],inspected:[],concealed:[],proof:null,
+    checked:0,format:'',answer:[]};
+}
+function surveyScore(k){return data.assess[k].a.reduce((n,x,i)=>n+Number(x===surveys[k][i][2]),0)*20}
+function masteredAttempt(){return data.attempts.findIndex(j=>evaluate(j).mastered)}
+function preserved(s){return !s.hidden.length&&different('jazz',s).every(k=>k==='sax')}
+function evaluate(j){
+ const p=j.proof,w=j.work;
+ const same=!!(p.at&&w.at&&p.token&&p.token===w.token);
+ const clip=s=>s.at==='sax'&&s.clip;
+ const visible=s=>!s.hidden.includes('sax')&&affected('jazz',s,'sax')&&s.b>0;
+ const revised=!!w.at&&w.b===15&&w.c===5;
+ const proofSafe=preserved(p),finalSafe=preserved(w);
+ const passed=[
+   j.chosen==='sax',j.inspected.includes('sax'),matches(j.protected,clientKeys.filter(k=>k!=='sax')),
+   !!p.at,p.at==='sax',!!p.at&&p.b===25&&p.c===10,clip(p)&&visible(p)&&proofSafe,
+   same&&(p.b!==w.b||p.c!==w.c),revised,finalSafe,
+   j.checked===2&&!!w.at&&!w.hidden.includes('adj')&&matches(j.answer,different('jazz',w)),j.format==='layers'
+ ];
+ const critical=[visible(w),finalSafe,same&&j.format==='layers',passed[7]&&revised&&clip(w)];
+ const earned=passed.map((ok,i)=>ok?weights[i]:0),score=earned.reduce((n,x)=>n+x,0);
+ const mastered=score>=90&&critical.every(Boolean);
+ const band=score===100?'Exemplary':score>=90?(mastered?'Mastered':'Needs revision'):score>=80?'Approaching mastery':score>=70?'Developing':'Additional practice needed';
+ return {passed,critical,score,earned,mastered,band};
+}
+function validCourse(v){
+ const b=x=>typeof x==='boolean',n=(x,max)=>Number.isSafeInteger(x)&&x>=0&&x<=max;
+ const subset=(a,list)=>Array.isArray(a)&&a.length<=list.length&&a.every(x=>list.includes(x))&&new Set(a).size===a.length;
+ const check=x=>x&&n(x.pos,4)&&b(x.done)&&Array.isArray(x.a)&&x.a.length===5&&x.a.every((q,i)=>n(q,2)||(!x.done&&i>=x.pos&&q===null));
+ const job=j=>{
+  if(!j||!n(j.variant,2)||!n(j.serial,1e7)||!n(j.phase,3)||!n(j.checked,2)||!['edit','compare','result'].includes(j.mode))return false;
+  const valid=w=>validWork('jazz',w)&&(!w.at||n(w.token,j.serial)&&w.token>0);
+  return valid(j.work)&&(j.phase>=2?valid(j.proof):j.proof===null)
+   &&(clientKeys.includes(j.chosen)||j.phase===0&&j.chosen===null)
+   &&subset(j.protected,clientKeys)&&subset(j.inspected,clientKeys)&&subset(j.concealed,clientKeys)
+   &&subset(j.answer,[...clientKeys,'none'])&&['','layers','flat'].includes(j.format)
+   &&(j.mode==='edit'||j.phase===3&&!!j.format&&(j.mode!=='result'||j.answer.length>0));
+ };
+ const a=v.assess,history=v.attempts;
+ if(!a||!check(a.pre)||!check(a.post)||!b(a.late)||!Array.isArray(history)||!job(v.client))return false;
+ if(!history.every((j,i)=>job(j)&&j.mode==='result'&&(i===0?j.variant===0:j.variant>0)))return false;
+ if(!history.length&&(a.post.done||v.client.variant!==0||v.client.mode==='result'))return false;
+ if(v.client.mode==='result'&&JSON.stringify(v.client)!==JSON.stringify(history.at(-1)))return false;
+ if(!(v.legacy===null||n(v.legacy,4)))return false;
+ if(v.sandbox!==null&&(!v.sandbox||v.page!==6||v.sandbox.mode!=='edit'||!validWork('mic',v.sandbox.work)||v.sandbox.last))return false;
+ const r=v.replay;
+ return r===null||r&&['art','field'].includes(r.id)&&r.lab&&n(r.lab.index,exercises[r.id].length-1)&&validWork(r.id,r.lab.work)&&r.lab.mode==='edit'&&n(r.lab.misses,999999)&&(r.lab.response===null||b(r.lab.response));
+}
+function checkPage(k){
+ const x=data.assess[k],pre=k==='pre',i=x.pos,[question,answers]=surveys[k][i],last=i===4;
+ main.innerHTML=taskBanner(pre?'Before you begin':'After the client project',
+   `Answer five questions on your own. They carry <strong>no points</strong>. Your first responses will be compared in My results.${pre?' Then compare two Open Mic posters.':''}`)+
+ `<section class="checkpoint"><div class="kicker">${pre?'Starting check':'Exit check'} &nbsp; / &nbsp; ${i+1} of 5</div>
+ <div class="segments">${domains.map((_,n)=>`<i class="${n<=i?'lit':''}"></i>`).join('')}</div>
+ ${pre&&data.assess.late?'<p class="notice-line">We kept your earlier progress. You’ve already seen some of this lesson, so this check will be marked as a late start.</p>':''}
+ <fieldset><legend>${question}</legend>${answers.map((a,n)=>option(a,n,x.a[i]===n,'radio','survey')).join('')}</fieldset>
+ <div class="check-bottom"><span>${last?'Your answers will be recorded when you submit.':'Submitting locks this answer.'}</span>${button('surveyNext',last?pre?'Submit & compare':'Submit & see results':'Submit answer','primary','arrow')}</div>
+ ${rating(k)}</section>`;
+}
+function submitAnswer(){
+ const k=data.page===0?'pre':'post',x=data.assess[k];
+ if(x.done)return;
+ if(x.a[x.pos]===null)return toast('Select one answer first.');
+ if(x.pos<4)x.pos++;
+ else{
+  x.done=true;
+  if(k==='post')data.visitedReport=true;
+ }
+ show(true);
+}
+
+
+const rememberKey='curioforge.layer-studio.v3';
 function original(){
   return {at:null,clip:false,b:0,c:0,hidden:[],pick:'type'};
 }
 function starting(id){
+  if(id==='jazz')return {...original(),pick:'logo'};
   if(id==='field')return {...original(),at:'trophy',clip:true,b:15,pick:'adj'};
   return original();
 }
@@ -295,7 +525,7 @@ function activity(id){
   return {work:starting(id),mode:'edit',format:'',answer:[],tries:0,first:null,best:null,last:null,miss:[0,0,0,0]};
 }
 function init(){
-  return {version:'LayerStudio-2',concepts:freshConcepts(),demoDone:false,walk:walkData(),seen:[],split:37,page:0,diagnostic:{passed:false,tries:0,answer:[],marked:false},
+  return {version:'LayerStudio-3',assess:{pre:freshCheck(),post:freshCheck(),late:false},client:freshJob(),attempts:[],legacy:null,replay:null,sandbox:null,concepts:freshConcepts(),demoDone:false,walk:walkData(),seen:[],split:37,page:0,diagnostic:{passed:false,tries:0,answer:[],marked:false},
     demo:0,demoPass:[false,false],demoTries:[0,0],demoChoice:[null,null],demoValue:38,
     pre:0,post:0,visitedReport:false,practice:{art:makeExercise('art',0),field:makeExercise('field',0)},
     labs:Object.fromEntries(Object.keys(projects).map(id=>[id,activity(id)]))};
@@ -310,7 +540,7 @@ function different(id,s){
   const changed=projects[id].stack.filter(k=>s.hidden.includes(k)||affected(id,s,k));
   return changed.length?changed:['none'];
 }
-function matches(a,b){return a.length===b.length&&a.every(k=>b.includes(k))}
+function matches(a,b){return new Set(a).size===a.length&&a.length===b.length&&a.every(k=>b.includes(k))}
 function flagsFor(id,s,format,answer){
   const p=projects[id],changed=different(id,s);
   return [s.b===p.amount&&s.c===0&&affected(id,s,p.target),
@@ -331,8 +561,10 @@ function validWork(id,w){
   const keys=projects[id].stack;
   if(!w||!(w.at===null||keys.includes(w.at))||typeof w.clip!=='boolean')return false;
   if(!Number.isInteger(w.b)||Math.abs(w.b)>150||!Number.isInteger(w.c)||Math.abs(w.c)>100)return false;
-  if(![...keys,'adj'].includes(w.pick)||(!w.at&&(w.clip||w.pick==='adj')))return false;
-  return Array.isArray(w.hidden)&&w.hidden.length<6&&w.hidden.every(k=>[...keys,'adj'].includes(k));
+  if(w.extra!==undefined&&(id!=='field'||typeof w.extra!=='boolean'))return false;
+  const legal=[...keys,...(w.at?['adj']:[]),...(w.extra?['spare']:[])];
+  if(!legal.includes(w.pick)||(!w.at&&w.clip))return false;
+  return Array.isArray(w.hidden)&&w.hidden.length<=legal.length&&w.hidden.every(k=>legal.includes(k))&&new Set(w.hidden).size===w.hidden.length;
 }
 function validState(v){
   const num=(a,max=999999)=>Number.isInteger(a)&&a>=0&&a<=max;
@@ -340,7 +572,7 @@ function validState(v){
   const bool=a=>typeof a==='boolean';
   const ans=(x,keys)=>Array.isArray(x)&&x.every(s=>keys.includes(s))&&new Set(x).size===x.length;
   const scored=s=>s===null||(s&&arr(s.passed,4,bool)&&num(s.points,4)&&s.points===s.passed.filter(Boolean).length);
-  if(!v||v.version!=='LayerStudio-2'||!validConcepts(v.concepts)||!bool(v.demoDone)||!num(v.page,7)||!demoOrder.includes(v.demo)||!num(v.demoValue,80)||!bool(v.visitedReport)||!num(v.pre,5)||!num(v.post,5))return false;
+  if(!v||v.version!=='LayerStudio-3'||!validCourse(v)||!validConcepts(v.concepts)||!bool(v.demoDone)||!num(v.page,7)||!demoOrder.includes(v.demo)||!num(v.demoValue,80)||!bool(v.visitedReport)||!num(v.pre,5)||!num(v.post,5))return false;
   const w=v.walk;
   if(!w||!num(w.n,8)||!num(w.high,8)||w.n>w.high||!bool(w.error)||!(w.choice===null||num(w.choice,2))||
     !Number.isInteger(w.b)||Math.abs(w.b)>150||!Number.isInteger(w.c)||w.c< -50||w.c>100||
@@ -362,7 +594,7 @@ function validState(v){
 }
 let data=init(),persistent=true;
 try{
-  const stored=upgrade(JSON.parse(localStorage.getItem(rememberKey)||localStorage.getItem('curioforge.layer-studio.v1.1')));
+  const stored=upgrade(JSON.parse(localStorage.getItem(rememberKey)||localStorage.getItem('curioforge.layer-studio.v2')||localStorage.getItem('curioforge.layer-studio.v1.1')));
   if(validState(stored))data=stored;
 }catch{persistent=false}
 function remember(){
@@ -372,9 +604,14 @@ function remember(){
   label.classList.toggle('volatile',!persistent);
 }
 function scoresDone(){
-  return [data.diagnostic.passed,data.demoDone&&data.demoPass[1]&&data.walk.high===8,...['art','field','jazz'].map(id=>data.labs[id].best?.points===4),data.visitedReport&&data.labs.jazz.best!==null,false,conceptCount()===3];
+  return [data.assess.pre.done&&data.diagnostic.passed,data.demoDone&&data.demoPass[1]&&data.walk.high===8,...['art','field'].map(id=>data.practice[id].index===exercises[id].length&&data.labs[id].best?.points===4),masteredAttempt()>=0,data.visitedReport&&data.assess.post.done&&data.attempts.length>0,false,conceptCount()===3];
 }
-function labNow(){if(data.page===1)return demoLab();const id=pathIds[data.page];return activeExercise(id)||data.labs[id]}
+function labNow(){
+ if(data.page===1)return demoLab();
+ if(data.page===4)return data.client;
+ if(data.page===6&&data.sandbox)return data.sandbox;
+ const id=pathIds[data.page];return activeExercise(id)||data.labs[id];
+}
 function firstIssue(lab){return [2,1,0,3].find(i=>!lab.last.passed[i])}
 
 const $=id=>document.getElementById(id);
@@ -417,7 +654,13 @@ function toast(s){
 }
 
 let home=true;
-const gated=i=>[1,2,3,4,6].includes(i)&&conceptCount()<3;
+function destination(i){
+ if(i!==0&&!data.assess.pre.done)return 0;
+ if(i===5&&!data.attempts.length)i=4;
+ if([1,2,3,4,6].includes(i)&&conceptCount()<3&&!(i===6&&data.sandbox))return 7;
+ return i;
+}
+const gated=i=>destination(i)!==i;
 const doneCount=()=>sequence.filter(i=>scoresDone()[i]).length;
 function walkData(n=0){return {n,high:n,b:0,c:0,choice:null,error:false}}
 function upgrade(v){
@@ -440,6 +683,13 @@ function upgrade(v){
  if(!a.labs?.jazz?.best)a.visitedReport=false;
  if(a.walk?.high===8&&a.demoPass?.[1])a.demoDone=true;
  if(a.split===undefined)a.split=37;
+ if(!a.labs?.jazz||!a.practice)return a;
+ if(a.practice.field?.index===2)a.practice.field=makeExercise('field',2);
+ a.legacy=a.labs.jazz.best?.points??null;a.labs.jazz=activity('jazz');
+ a.version='LayerStudio-3';a.visitedReport=false;
+ a.client=freshJob();a.attempts=[];a.replay=a.sandbox=null;
+ a.assess={pre:freshCheck(),post:freshCheck(),late:!!(a.seen.length||a.diagnostic?.tries)};
+ a.page=0;
  return a;
 }
 function nav(){
@@ -450,17 +700,17 @@ function welcome(){
  home=true;player?.pause();stopLesson();closeMenus();if(modal.open)modal.close();
  document.body.classList.remove('on-artboard');document.body.classList.add('at-home');
  $('appMenu').replaceChildren();$('resetProject').disabled=true;
- const started=data.seen.length>0,phase=data.page===1?` · ${data.walk.n===8?'Demo complete':'Step '+(data.walk.n+1)+' of 8'}`:data.page===7?' · '+lessonNames[data.concepts.part]+' · '+timeLabel(currentClip().seconds):'';
+ const started=data.seen.length>0,phase=data.page===4?' · Part '+'ABCD'[data.client.phase]:data.page===1?` · ${data.walk.n===8?'Demo complete':'Step '+(data.walk.n+1)+' of 8'}`:data.page===7?' · '+lessonNames[data.concepts.part]+' · '+timeLabel(currentClip().seconds):'';
  main.className='welcome';
  main.innerHTML=`<div class="welcome-wrap"><section class="hero">
  <div class="intro-copy"><div class="kicker">Welcome to Layer Logic Studio</div>
  <h1>Fix the Subject,<br><span>Not the Background</span></h1>
- <div class="hero-meta"><span>${icon('clock')}About 60 minutes</span><span>${icon('layers')}7 sections</span><span>No Photoshop required</span></div>
+ <div class="hero-meta"><span>${icon('clock')}60 min · 3 min welcome</span><span>${icon('layers')}7 sections</span><span>No Photoshop required</span></div>
  <div class="goal-copy"><h2>Your goal</h2><p>Use a clipped Brightness/Contrast adjustment to brighten one subject while keeping the rest of the poster unchanged.</p></div>
- <div class="goals"><h2>Success criteria <small>Jazz Night &nbsp;·&nbsp; 25 points each</small></h2>
- <ul><li>${icon('sun')}Match the requested brightness and contrast.</li><li>${icon('clip')}Clip the edit to the subject and protect the background.</li>
- <li>${icon('layers')}Choose a copy that keeps the adjustment editable.</li><li>${icon('compare')}Compare both posters and identify every change.</li></ul>
- <p>Meet all four in one attempt for 100/100. You can retry.</p></div>
+ <div class="goals"><h2>Success criteria <small>Client project &nbsp;·&nbsp; 100 points</small></h2>
+ <ul><li>${icon('sun')}Brighten just the requested subject.</li><li>${icon('clip')}Keep the background and other artwork unchanged.</li>
+ <li>${icon('layers')}Preserve the editable adjustment for delivery.</li><li>${icon('compare')}Revise the same adjustment and verify your work.</li></ul>
+ <p>Earn 90/100 or more and meet all four requirements in one attempt. Finish all seven sections for course mastery.</p></div>
  <div class="start-actions">${button('begin',started?'Resume '+steps[data.page]:'Start course','primary','arrow')}${button('load','Load progress','file-btn','folder')}</div>
  ${started?`<p class="saved-caption">${doneCount()} of 7 sections complete${phase}</p>`:''}
  </div><div class="hero-print">
@@ -484,9 +734,15 @@ function preview(on){
 function go(i){
  if(!Number.isInteger(i)||i<0||i>7)return;
  if(modal.open)modal.close();
- if(gated(i)){i=7;data.concepts.part=nextConcept();toast('Pass all three concept checks to unlock the demo and editing projects.')}
+ const dest=destination(i);
+ if(dest!==i){
+   i=dest;if(i===7)data.concepts.part=nextConcept();
+   toast('Complete '+(i===0&&!data.assess.pre.done?'the starting check':steps[i])+' first.');
+ }
+ if(data.replay&&pathIds[i]!==data.replay.id){clearHistory(data.replay.id);data.replay=null;desktop.key=''}
+ if(data.sandbox&&i!==6){clearHistory('mic');data.sandbox=null;desktop.key=''}
  if(i!==data.page&&(data.page===1||i===1))clearHistory('mic');
- data.page=i;if(i===5&&data.labs.jazz.best)data.visitedReport=true;
+ data.page=i;if(i===5&&data.assess.post.done)data.visitedReport=true;
  show(true);
 }
 function show(top=false){
@@ -495,10 +751,11 @@ function show(top=false){
  document.body.classList.remove('at-home','on-artboard');
  if(!data.seen.includes(data.page))data.seen.push(data.page);
  remember();
- if(data.page===0)spot();
+ if(data.page===0)data.assess.pre.done?spot():checkPage('pre');
  else if(data.page===7)conceptScreen();
  else if(data.page===1)model();
- else if(data.page===5)report();
+ else if(data.page===5)data.assess.post.done?report():checkPage('post');
+ else if(data.page===4)clientScreen();
  else{
   const id=currentId(),l=labNow();
   if(l.mode==='edit')editor(id,l);else if(l.mode==='compare')comparison(id,l);else result(id,l);
@@ -509,16 +766,17 @@ function show(top=false){
  if(top){main.focus({preventScroll:true});window.scrollTo(0,0)}
  if(data.page===1)highlight();
 }
-const sectionBrief=['Compare the two Open Mic posters. Identify every part that got brighter.','Follow the gold outline in the workspace. Complete each action to reveal the next step.','Complete three exercises. Then edit the Art Show poster independently.','Repair two practice edits. Then fix a poster with an adjustment on the wrong layer.','Complete one independent edit. Each check earns 25 points.','Review your best complete Jazz Night attempt and decide what to practice next.','','Use the videos or study notes. Each check unlocks the next concept.'];
+const sectionBrief=['Compare the two Open Mic posters. Identify every part that got brighter.','Follow the gold outline in the workspace. Complete each action to reveal the next step.','Complete three exercises. Then edit the Art Show poster independently.','Repair three practice edits. Then fix a misplaced adjustment on a full poster.','Inspect ten layers, submit a proof, respond to a revision and deliver an editable copy. Earn 90 points and meet all four critical requirements on one attempt.','Take the exit check and review your submissions, progress and next steps.','','Use the videos or study notes. Each check unlocks the next concept.'];
 function detailsFor(i){
- const a=data.diagnostic,w=data.walk,j=data.labs.jazz,seen=data.seen.includes(i);
+ const a=data.diagnostic,w=data.walk,j=data.client,seen=data.seen.includes(i);
  const row=(label,done,doing=false,miss=false)=>[label,done?'Complete':miss?'Try again':doing?'In progress':'To do'];
- if(i===0)return [row('Select the areas that got brighter',a.passed||a.answer.length>0,seen),row('Check your comparison',a.passed,false,a.marked&&!a.passed)];
+ if(i===0)return [row('Starting check · '+data.assess.pre.a.filter(x=>x!==null).length+'/5',data.assess.pre.done,seen),row('Select the areas that got brighter',a.passed||a.answer.length>0,seen),row('Check your comparison',a.passed,false,a.marked&&!a.passed)];
  if(i===7)return lessonNames.map((t,k)=>{
    const c=data.concepts.clips[k];return row(t+' · check '+(k+1),c.mode==='pass',c.seconds>0||c.mode==='ask'||seen&&data.concepts.part===k,c.mode==='miss');
  });
  if(i===1)return guide.map(([name],k)=>row(name,k<w.high,seen&&w.n===k,k===4&&w.n===4&&w.error));
- if(i===5)return [row('Submit a Jazz Night attempt',!!j.best),row('Review your score and next steps',!!j.best&&data.visitedReport)];
+ if(i===4)return [...areas.map((t,k)=>row(t+' · '+partPoints[k]+' points',j.phase>k||j.mode==='result',seen&&j.phase===k)),row('Meet all four requirements and earn 90+',masteredAttempt()>=0,false,data.assess.post.done&&j.mode==='result')];
+ if(i===5)return [row('Submit the client project',!!data.attempts.length),row('Exit check · '+data.assess.post.a.filter(x=>x!==null).length+'/5',data.assess.post.done,seen),row('Review results and next steps',data.visitedReport)];
  const id=pathIds[i],l=data.labs[id],d=data.practice[id];
  const parts=(exercises[id]||[]).map((part,k)=>row(part.title,k<d.index||k===d.index&&d.response===true,seen&&k===d.index,k===d.index&&d.response===false));
  const started=!activeExercise(id)&&seen;
@@ -535,7 +793,7 @@ function detailsFor(i){
 function statusFor(i){
  if(scoresDone()[i])return 'Complete';
  if(gated(i))return 'Locked';
- if(i===5&&!data.labs.jazz.best)return 'Awaiting score';
+ if(i===4&&data.client.mode==='result')return data.assess.post.done?'Needs review':'Submitted';
  if(data.labs[pathIds[i]]?.mode==='result'&&i!==1)return 'Needs review';
  return data.seen.includes(i)||detailsFor(i).some(a=>a[1]!=='To do')?'In progress':'Not started';
 }
@@ -550,16 +808,16 @@ function openJourney(){
  modal.classList.add('map-dialog');inspectPart(sel);
 }
 function inspectPart(i){
- const status=statusFor(i),locked=gated(i),best=i>=2&&i<=4?data.labs[pathIds[i]].best:null;
- const dest=locked?7:i===5&&!data.labs.jazz.best?(conceptCount()<3?7:4):i;
- const action=locked?'Continue concepts':i===5&&!data.labs.jazz.best?'Go to '+steps[dest]:i===5?'View results':status==='Complete'?'Review section':status==='Needs review'?'Review feedback':status==='In progress'?'Resume section':'Start section';
+ const status=statusFor(i),locked=gated(i),best=i===2||i===3?data.labs[pathIds[i]].best:null;
+ const dest=locked?destination(i):i===4&&data.client.mode==='result'?5:i;
+ const action=locked?'Continue '+steps[dest]:dest===5?(data.assess.post.done?'View results':'Continue exit check'):status==='Complete'?'Review section':status==='Needs review'?'Review feedback':status==='In progress'?'Resume section':'Start section';
  modal.querySelectorAll('.map-link').forEach(el=>el.setAttribute('aria-pressed',+el.dataset.part===i));
  $('mapDetails').innerHTML=`<div class="map-status">Section ${sequence.indexOf(i)+1} · ${status}</div><h3>${steps[i]}</h3><p>${sectionBrief[i]}</p>
  <ol>${detailsFor(i).map(([t,s],k)=>{
  const done=s==='Complete',body=`<span class="badge">${done?icon('check'):k+1}</span><span>${t}</span><small>${s}</small>`;
- return `<li class="${done?'met':s!=='To do'?'partial':''}">${i===7&&k<=nextConcept()?button('chapter',body,'jump-chapter','',`data-part="${k}"`):'<div>'+body+'</div>'}</li>`;
+ return `<li class="${done?'met':s!=='To do'?'partial':''}">${i===7&&!locked&&k<=nextConcept()?button('chapter',body,'jump-chapter','',`data-part="${k}"`):'<div>'+body+'</div>'}</li>`;
  }).join('')}</ol>
- ${locked?'<p class="map-info">Pass all three concept checks to unlock this section.</p>':best?`<p class="map-info">Best attempt <b>${scoreText(pathIds[i],best.points)}</b>${best.points<4?' · Meet all four checks together.':''}</p>`:i>=2&&i<=4?'<p class="map-info">You’ll see all four scores after submitting your comparison.</p>':''}
+ ${locked?'<p class="map-info">Continue with '+steps[dest]+' to unlock this section.</p>':i===4?'<p class="map-info">'+(data.assess.post.done?data.attempts.length+' submission(s) saved. Open My results for details.':'Scores appear after the exit check.')+'</p>':best?`<p class="map-info">Best attempt <b>${scoreText(pathIds[i],best.points)}</b>${best.points<4?' · Meet all four checks together.':''}</p>`:i>=2&&i<=4?'<p class="map-info">You’ll see all four scores after submitting your comparison.</p>':''}
  ${button('mapGo',action,'primary wide','arrow',`data-page="${dest}"`)}
  ${i===1&&data.walk.high&&!locked?button('replay','Replay guided demo','secondary wide','reset'):''}`;
  if(innerWidth<700)$('mapDetails').scrollIntoView({block:'nearest'});
@@ -597,7 +855,7 @@ function spot(){
   main.innerHTML=intro('Spot the change',prompt)+
   '<div class="work-grid">'+posterPair('mic')+'<div class="card question"><div class="eyebrow">'+icon('eye')+'Quick check</div><div class="quiz-copy"><h2>Which parts got brighter?</h2><p class="muted">The client wanted only the microphone brighter. Check each area carefully.</p></div>'+
   choices(['mic','curtain','type'],q.answer)+msg+
-  (q.passed?button('go','Learn the concepts','primary wide','arrow','data-page="7"'):button('diagnose',q.tries?'Check again':'Check answer','primary wide','arrow'))+rating('pre')+'</div></div>';
+  (q.passed?button('go','Learn the concepts','primary wide','arrow','data-page="7"'):button('diagnose',q.tries?'Check again':'Check answer','primary wide','arrow'))+''+'</div></div>';
   paint($('before'),'mic',original());
   paint($('after'),'mic',{...original(),at:'mic',b:52});
   if(q.passed)main.querySelectorAll('input[name=answer]').forEach(x=>x.disabled=true);
@@ -626,17 +884,18 @@ function passiveLayer(id,k,s){
 function layerOrder(id,s){
  const stack=projects[id].stack.slice();
  if(s.at)stack.splice(stack.indexOf(s.at),0,'adj');
+ if(s.extra)stack.unshift('spare');
  return stack;
 }
 function thumbs(id){main.querySelectorAll('[data-thumb]').forEach(c=>thumbnail(c,id,c.dataset.thumb))}
 
 const guide=[
  ['Select the microphone','In <strong>Layers</strong>, select the <strong>Microphone</strong> row. Our next adjustment will go directly above the subject.','[data-layer=mic] .pick'],
- ['Open Adjustments','Select the <strong>Adjustments</strong> tab beside Properties and History. Look for the icons under Single adjustments.','[data-cmd=tab][data-name=Adjustments]'],
- ['Add a brightness adjustment','Click the <strong>Brightness/Contrast</strong> sun icon. A separate layer keeps the original artwork editable.','.adj-cell:enabled'],
+ ['Open Adjustments','Open <strong>Adjustments</strong> beside Properties. Or choose the <strong>half-filled circle</strong> below Layers to use its menu.','[data-cmd=tab][data-name=Adjustments]'],
+ ['Add a brightness adjustment','Choose the <strong>Brightness/Contrast</strong> sun in Adjustments or the same command from the half-filled circle at the bottom of Layers.','.adj-cell:enabled'],
  ['Set the brightness','In <strong>Properties</strong>, set Brightness to <strong>30</strong>. Leave Contrast at <strong>0</strong>. Choose <strong>Check values</strong> or press Enter.','#bNumber'],
  ['Predict the clipping target','The microphone and curtain both got brighter. Which layer should be directly below the clipped adjustment if only the microphone should brighten?','#predictOptions'],
- ['Create a clipping mask','Right-click the highlighted <strong>Brightness/Contrast</strong> row. Choose <strong>Create Clipping Mask</strong>. You can also use the row’s three-dot menu or Shift+F10.','[data-layer=adj]'],
+ ['Create a clipping mask','Choose <strong>Create Clipping Mask</strong> from the Layer menu or by right-clicking Brightness/Contrast. You can also hold <strong>Alt</strong> (Mac Option) and click the boundary beneath this row.','[data-layer=adj]'],
  ['Hide the adjustment','The bent arrow points to Microphone. Click the <strong>eye</strong> on the Brightness/Contrast row to hide the effect. Watch the microphone.','[data-do=visibility][data-key=adj]'],
  ['Restore the adjustment','Click the <strong>empty eye box</strong> on that same row to restore the edit. Look at the curtain as you switch the effect back on.','[data-do=visibility][data-key=adj]']
 ];
@@ -694,6 +953,7 @@ function highlight(focus=false){
  let sel=guide[n][2];
  if(n===3&&w.b===30)sel=w.c?'#cNumber':'[data-do=walkCheck]';
  if(n===4&&w.choice!==null&&!w.error)sel='[data-do=walkCheck]';
+ if(n===2&&menuLayer.querySelector('[data-cmd=add]:enabled'))sel='#menuLayer [data-cmd=add]:enabled';
  if(n===5&&menuLayer.querySelector('[data-cmd=clip]:enabled'))sel='#menuLayer [data-cmd=clip]:enabled';
  const target=document.querySelector(sel);if(!target)return;
  target.classList.add('guide-glow');
@@ -706,6 +966,11 @@ function walkCommand(cmd,d={}){
  const n=data.walk.n;
  if(['journey','help','rubric','shortcuts','directions','print','report','progress','load','tool','railWide','optionsToggle','toolsToggle','zoomIn','zoomOut','fit','actual','doubleZoom','resetPanels','openMenu','submenu','psMenu'].includes(cmd))return false;
  closeMenus();
+ if((n===1||n===2)&&cmd==='adjustMenu'){
+   if(n===1)walkNext();
+   putMenu('new',main.querySelector('[data-cmd=adjustMenu]'));return true;
+ }
+ if(n===5&&cmd==='pickLayer'&&d.key==='adj'){highlight(true);return true}
  if(cmd==='reset'){
    openDialog('Restart Open Mic?','<p>Return to the first step of the guided demo. Completed work and scores stay saved.</p><div class="modal-actions">'+button('close','Cancel','secondary')+button('replay','Restart demo')+'</div>');return true
  }
@@ -721,20 +986,22 @@ function walkCommand(cmd,d={}){
 }
 function saveProject(){
  if(data.page===1)return highlight(true);
- const l=labNow(),id=currentId(),final=id==='jazz';
- const lines={art:'The art club may ask you to dim the brush tomorrow.',field:'The coach may want to change the runner’s brightness tomorrow.',jazz:'The client may ask you to revise the saxophone’s brightness tomorrow.',mic:'The club may ask you to adjust the microphone again tomorrow.'};
- const options=[['layers','Layered project','Keep the adjustment and artwork on separate layers.'],['flat','Flat image','Combine everything into one image.']];
- if(final||id==='art')options.reverse();
- openDialog('Which copy keeps the edit adjustable?',`<div class="format-tag">${projects[id].name} · Knowledge check 3 of 4${final?' · 25 points':''}</div><p>${lines[id]} Which copy lets you reopen the <b>same Brightness slider</b>?</p>
+ if(data.page===4)return advanceJob();
+ if(data.sandbox)return go(7);
+ const l=labNow(),id=currentId();
+ const lines={art:'The art club may ask you to dim the brush tomorrow.',field:'The coach may want to change the runner’s brightness tomorrow.',mic:'The club may ask you to adjust the microphone again tomorrow.'};
+ const options=[['layers','Layered PSD','Keep the adjustment and artwork on separate layers.'],['flat','Flattened JPEG','Combine everything into one image.']];
+ if(id==='art')options.reverse();
+ openDialog('Which copy keeps the edit adjustable?',`<div class="format-tag">${projects[id].name} · Knowledge check 3 of 4</div><p>${lines[id]} Which copy lets you reopen the <b>same Brightness slider</b>?</p>
  <fieldset class="format-options"><legend class="sr">Choose one copy</legend>${options.map(([v,t,s])=>`<label class="format-card"><input type="radio" name="format" value="${v}" ${l.format===v?'checked':''}><span><b>${t}</b><small>${s}</small></span></label>`).join('')}</fieldset>
- <p class="sim-note">This is a simulated choice. No image file will be saved to your device.${final?' You’ll get feedback after the comparison.':''}</p>
- <div id="formatError" role="status"></div><div class="modal-actions">${button('close','Back to edit','secondary')}${button('compare',final?'Continue to comparison':'Check answer','primary','arrow')}</div>`);
+ <p class="sim-note">This is a simulated choice. No image file will be saved to your device.</p>
+ <div id="formatError" role="status"></div><div class="modal-actions">${button('close','Back to edit','secondary')}${button('compare','Check answer','primary','arrow')}</div>`);
 }
 function saveCopy(){
  const choice=modal.querySelector('[name=format]:checked'),note=$('formatError');
  if(!choice){note.textContent='Select one answer before continuing.';return}
  const l=labNow();
- if(currentId()!=='jazz'&&!note.classList.contains('correct')){
+ if(!note.classList.contains('correct')){
    if(choice.value==='flat'){note.textContent='Try again. A flat image combines the effect with the artwork. Which option keeps them separate?';return}
    note.textContent='Correct. A layered project preserves the controls. Check that your edit has a separate adjustment layer.';
    note.className='correct';modal.querySelector('[data-do=compare]').innerHTML='Compare posters'+icon('arrow');
@@ -755,7 +1022,7 @@ function summary(id){
  return {
   art:'Brighten only the <strong>paintbrush</strong> using a clipped adjustment. Set Brightness to <strong>+20</strong> and Contrast to <strong>0</strong>. Choose a copy you can revise later.',
   field:'The trophy is brighter by mistake. Repair the clip so only the <strong>runner</strong> brightens. Use Brightness <strong>+15</strong> and Contrast <strong>0</strong>. Keep the edit reversible.',
-  jazz:'Brighten only the <strong>saxophone</strong> with a clipped adjustment. Set Brightness to <strong>+25</strong> and Contrast to <strong>0</strong>. Choose an editable copy and verify the changes.',
+
   mic:'Brighten only the <strong>microphone</strong> with a clipped adjustment. Use Brightness <strong>+30</strong> and Contrast <strong>0</strong>. Keep all layers editable.'
  }[id];
 }
@@ -766,6 +1033,9 @@ function historyPanel(id){
  return '<div class="history-list">'+actions.map((txt,i)=>'<button data-cmd="history" data-index="'+i+'" aria-pressed="'+(past.length===i)+'">'+icon(i===0?'folder':'history')+txt+'</button>').join('')+'</div>';
 }
 function projectAction(id,l,drill){
+ if(id==='jazz')return clientActions(l);
+ if(data.sandbox)return labActions(l);
+ if(data.replay&&drill?.response===true)return button('go','Return to results','primary','arrow','data-page="5"');
  if(!drill)return button('saveProject','Check editability','primary','arrow');
  if(l.response!==true)return button('checkDrill',l.response===false?'Check again':'Check work','primary','check');
  const last=l.index===exercises[id].length-1;
@@ -774,10 +1044,10 @@ function projectAction(id,l,drill){
 function editor(id,l){
  const s=l.work,p=projects[id],drill=activeExercise(id);
  showOriginal=false;
- const heading=drill?exercises[id][l.index].title:id==='mic'?'Bonus · Open Mic':p.name;
+ const heading=data.sandbox?'Try it · '+lessonNames[data.concepts.part]:id==='jazz'?areas[l.phase]:drill?exercises[id][l.index].title:id==='mic'?'Bonus · Open Mic':p.name;
  const ready=drill?.response===true;
  const next=drill&&l.index===exercises[id].length-1?'Choose <strong>Open '+p.name+'</strong> to apply the skills you practiced to a full poster.':'Choose <strong>Next exercise</strong> to continue with a fresh copy of the poster.';
- const summaryText=ready?next:drill?exercises[id][l.index].brief:summary(id);
+ const summaryText=data.sandbox?methodsCopy(data.concepts.part):id==='jazz'?clientBrief(l):data.replay&&ready?'You met the goal. Your earlier results are saved.':ready?next:drill?exercises[id][l.index].brief:summary(id);
  const action=projectAction(id,l,drill);
  const panels=panelSet(id,s);
  const dock=panels?'<div class="panel dock">'+panels+'</div>':'';
@@ -801,8 +1071,11 @@ function invalidate(l){
 function mutate(fn,focus,label='Edit layer'){
  if(data.page===1)return;
  const id=pathIds[data.page],lab=labNow();
- snap(id,label);fn(lab.work);invalidate(lab);slidingKey='';show();
- if(focus)main.querySelector(focus)?.focus({preventScroll:true});
+ const before=evidenceKey(lab.work);
+ snap(id,label);fn(lab.work);invalidate(lab);
+ if(id==='jazz'&&lab.phase===3&&evidenceKey(lab.work)!==before)lab.checked=0;
+ slidingKey='';show();
+ if(focus){const el=main.querySelector(focus);el?.focus({preventScroll:true});keepVisible(el?.closest?.('.layer'),main.querySelector('.layer-scroll'))}
  announce(label);
 }
 function navigateHistory(index){
@@ -812,6 +1085,8 @@ function navigateHistory(index){
   const back=index<h.past.length,src=back?h.past:h.future,dest=back?h.future:h.past;
   const item=src.pop();dest.push({work:structuredCopy(l.work),label:item.label});l.work=item.work;
  }
+ if(id==='jazz'&&l.phase===3)l.checked=0;
+ if(id==='jazz'&&l.phase===0)l.concealed=[];
  invalidate(l);show();announce('History restored');
 }
 function moveAdjustment(delta,target){
@@ -851,6 +1126,8 @@ function changeValue(input,commit){
    if(showOriginal)toggleBefore();
    if(l.work[key]!==parsed){
      l.work[key]=parsed;invalidate(l);
+     if(id==='jazz'&&l.phase===3)l.checked=0;
+     if(data.sandbox)$('primaryTask').innerHTML=labActions(l);
      if(activeExercise(id)){
        main.querySelector('.drill-message')?.remove();
        $('assignment').querySelector('.brief-label b').textContent='Project brief';
@@ -889,8 +1166,12 @@ function handleEdit(a,el){
   case 'moveUp':moveAdjustment(-1);break;
   case 'moveDown':moveAdjustment(1);break;
   case 'original':toggleBefore();break;
-  case 'resetLab':openDialog('Reset '+projects[id].name+'?','<p>Restore the starter poster. Your scores stay in My results.</p><div class="modal-actions">'+button('close','Keep editing','secondary')+button('confirmReset','Reset poster','danger')+'</div>');break;
+  case 'resetLab':
+   if(data.sandbox)return extensionAction('resetExample');
+   if(id==='jazz')return openDialog('Reset this stage?', '<p>'+(l.phase>=2?'Restore the first proof to revise it again.':'Restore the artwork for this stage.')+' Previous submissions will stay in My results.</p><div class="modal-actions">'+button('close','Keep editing','secondary')+button('confirmReset','Reset stage','danger')+'</div>');
+   openDialog('Reset '+projects[id].name+'?','<p>Restore the starter poster. Your scores stay in My results.</p><div class="modal-actions">'+button('close','Keep editing','secondary')+button('confirmReset','Reset poster','danger')+'</div>');break;
   case 'confirmReset':
+   if(id==='jazz')return restartStage();
    modal.close();snap(id,'Reset poster');
    if(activeExercise(id)){l.work=makeExercise(id,l.index).work;l.response=null}else l.work=starting(id);
    l.answer=[];l.format='';desktop.tab=l.work.at?'Properties':'Adjustments';deskState.props=deskState.layers=false;show();break;
@@ -919,7 +1200,7 @@ main.addEventListener('drop',event=>{
  if(row&&event.dataTransfer.getData('text/plain')==='layer-studio-adjustment')moveAdjustment(0,row.dataset.layer);
 });
 
-function scoreText(id,n){return id==='jazz'?(n*25)+'/100':n+'/4'}
+function scoreText(id,n){return n+'/4'}
 function feedbackFor(id,l,i){
  const p=projects[id],w=l.work,subject=names[p.target].toLowerCase();
  const changed=different(id,w).filter(k=>k!==p.target&&k!=='none');
@@ -953,7 +1234,7 @@ function feedbackFor(id,l,i){
  return 'The settings are correct, but the '+subject+' is outside the adjustment. Move the adjustment directly above the '+subject+'.';
 }
 function scoreBlock(id,l,allowReview=true){
- const final=id==='jazz',p=final?25:1;
+ const p=1;
  return '<div class="card check-list">'+criteria.map((label,i)=>{
     const ok=l.last.passed[i];
     return '<div class="check-row"><div class="status '+(ok?'':'miss')+'">'+icon(ok?'tick':'alert')+'</div><div><b>'+label+'</b><p>'+feedbackFor(id,l,i)+'</p>'+
@@ -968,17 +1249,16 @@ function nextSteps(id,l){
   return '<p>'+['Check the settings and make sure the subject gets brighter.','Start with the clipping arrow. It should point to the requested subject.','Restore an editable copy before changing any other settings.','Your edit meets the brief. Recheck only the details that changed.'][first]+'</p>'+
   (repeated?'<p>You’ve tried this skill twice. See the worked example, then try it again.</p>':'')+
   button('review',repeated?'View worked example':reviewNames[first],'subtle wide','arrow','data-review="'+first+'"')+
-  button(compareOnly?'compareRetry':'edit',compareOnly?'Compare again':'Revise poster','primary wide','arrow')+
-  (id==='jazz'?button('go','My results','secondary wide','','data-page="5"'):'');
+  button(compareOnly?'compareRetry':'edit',compareOnly?'Compare again':'Revise poster','primary wide','arrow');
  }
  const next={art:3,field:4,jazz:5,mic:5}[id];
- return '<p>'+({art:'You kept the brush editable and protected the wall. Now find a clipping error on a different poster.',field:'You repaired the misplaced adjustment. Apply what you learned to a new client brief on your own.',jazz:'All four checks passed together. View your results to see the progress you made.',mic:'You applied the technique to a different subject. Your Jazz Night grade is unchanged.'})[id]+'</p>'+
+ return '<p>'+({art:'You kept the brush editable and protected the wall. Now find a clipping error on a different poster.',field:'You repaired the misplaced adjustment. Apply what you learned to a new client brief on your own.',jazz:'All four checks passed together. View your results to see the progress you made.',mic:'You applied the technique to a different subject. Your client project grade is unchanged.'})[id]+'</p>'+
  button('go',next===5?'View my results':'Start '+steps[next],'primary wide','arrow','data-page="'+next+'"')+
  button('edit','Open my poster','secondary wide');
 }
 function result(id,l){
  const done=l.last.points===4;
- main.innerHTML=intro(projects[id].name+' results',id==='jazz'?'Your best complete attempt counts. You can earn full credit when you retry.':'This practice check gives you feedback and carries no course points.')+
+ main.innerHTML=intro(projects[id].name+' results','This practice check gives you feedback and carries no course points.')+
  '<div class="report-top"><div><div class="score">'+scoreText(id,l.last.points)+'</div><p>'+(done?(l.first.points===4?'All four checks met':'Mastered after revision'):'Review and retry')+'</p></div>'+
  '<div class="stats"><div><span>First</span><b>'+scoreText(id,l.first.points)+'</b></div><div><span>Best</span><b>'+scoreText(id,l.best.points)+'</b></div><div><span>Attempts</span><b>'+l.tries+'</b></div></div></div>'+
  '<div class="work-grid">'+scoreBlock(id,l)+'<div class="card next-card"><h2>Next Steps</h2>'+nextSteps(id,l)+'</div></div>';
@@ -996,54 +1276,269 @@ function review(index){
  button(index===3?'compareRetry':'edit',index===3?'Try comparison':'Revise poster','primary','arrow')+'</div>');
  modal.querySelectorAll('[data-thumb]').forEach(c=>thumbnail(c,'mic',c.dataset.thumb));
 }
-function recommendation(){
- const j=data.labs.jazz;
- if(!j.best){
-   const page=sequence.slice(0,6).find(i=>!scoresDone()[i])??4;
-   return ['Continue with '+steps[page],'Your course score will appear after you grade Jazz Night. Start with the first unfinished section.',page];
- }
- if(j.best.points<4){
-   const idx=firstIssue(j);
-   return ['Revisit '+reviewNames[idx].toLowerCase(),'Start with “'+criteria[idx]+'.” Review your last Jazz Night attempt and try again. Your best complete score stays on record.',4];
- }
- const skipped=sequence.slice(0,5).find(i=>!scoresDone()[i])??-1;
- if(skipped!==-1)return ['You mastered Jazz Night','Your 100/100 is saved. Return to '+steps[skipped]+' to finish the remaining practice.',skipped];
- const recurring=[0,1,2,3].find(i=>['art','field','jazz'].reduce((count,id)=>count+data.labs[id].miss[i],0)>=2);
- if(recurring!==undefined){
-   return ['You mastered all four checks','You improved on “'+criteria[recurring]+'.” Try a new Open Mic poster to strengthen this skill, or finish now.',6];
- }
- return ['You mastered all four checks','You can finish now. For an optional challenge, brighten the microphone on a fresh poster without hints.',6];
+
+function clientBrief(j){
+ const who='<strong>'+artLabel(j.variant,'sax')+'</strong>';
+ return [
+ `East Ascension High School wants only the ${who} brighter. Inspect the ten artwork layers. Hide and restore the subject to confirm its identity, then leave it selected. You’ll identify the artwork to protect.`,
+ `Brighten only the ${who}. Use an editable Brightness/Contrast adjustment at <strong>+25</strong> Brightness and <strong>+10</strong> Contrast. Clip it to the subject. Keep all other artwork unchanged.`,
+ `“The ${who} looks too bright. Please revise the same adjustment to <strong>+15</strong> Brightness and <strong>+5</strong> Contrast. Keep everything else as it was in the original.”`,
+ `Hide and restore the adjustment to inspect its effect. Keep it editable. The ${who} needs <strong>+15</strong> Brightness and <strong>+5</strong> Contrast. Check the rest of the artwork against the original.`
+ ][j.phase];
 }
-function resultRows(){
- const d=data.diagnostic;
- const rows=[
- ['Spot the change',d.tries?(d.passed?'1/1 · Completed':'0/1 · Compare both posters again'):'Ready to begin'],
- ['Learn the concepts',conceptSummary()],
- ['Open Mic demo',data.walk.high+'/8 guided steps complete'+(data.demoPass[1]?' · Prediction correct':'')]];
- for(const id of ['art','field','jazz']){
-  const l=data.labs[id];
-  rows.push([projects[id].name,l.last?'First '+scoreText(id,l.first.points)+' · Latest '+scoreText(id,l.last.points)+' · Best '+scoreText(id,l.best.points)+' · '+l.tries+(l.tries===1?' attempt':' attempts'):data.practice[id]?'Exercises passed '+(data.practice[id].index+(data.practice[id].response===true?1:0))+'/'+exercises[id].length:'No scored attempts yet']);
+function clientActions(j){
+ const phase=j.phase;
+ return `<div class="phase-strip" aria-label="Part ${phase+1} of 4">${['Inspect','Proof','Revise','Deliver'].map((label,i)=>`<span class="${i===phase?'current':i<phase?'past':''}">${label}</span>`).join('')}</div>`+
+ button('advanceJob',['Identify protected artwork','Submit first proof','Review revision','Choose delivery copy'][phase],'primary','arrow');
+}
+function clientScreen(){
+ const j=data.client;
+ if(j.mode==='result'){
+  main.innerHTML=taskBanner('Project submitted',data.assess.post.done?'Review this attempt in My results.':'Finish the five ungraded exit questions to see the full report.',button('go',data.assess.post.done?'My results':'Start exit check','primary','arrow','data-page="5"'))+
+   `<section class="checkpoint"><div class="kicker">Submission ${data.attempts.length} · ${clients[j.variant].name}</div><h2>Delivered to East Ascension High School</h2><p>This handoff is simulated. No artwork was sent or downloaded.</p></section>`;
+ }else if(j.mode==='compare'){
+  main.innerHTML=taskBanner('Final comparison','Compare the original with your revision. Select <strong>every visible difference</strong>, including any you didn’t intend. Submit to finish this attempt.')+
+  '<div class="work-grid">'+posterPair('jazz')+'<div class="card question final-check"><div class="eyebrow">D &nbsp; / &nbsp; Delivery</div><h2>What changed?</h2>'+
+  choices([...clientKeys,'none'],j.answer)+button('deliver','Submit project','primary wide','check')+button('backToJob','Back to revision','secondary wide')+'</div></div>';
+  paint($('before'),'jazz',original());paint($('after'),'jazz',j.work);
+ }else editor('jazz',j);
+}
+function advanceJob(){
+ const j=data.client;
+ if(data.page!==4||j.mode!=='edit')return;
+ if(j.phase===0){
+   openDialog('What must stay unchanged?',`<p>You selected <strong>${names[j.work.pick]}</strong> as the subject. Mark every artwork layer the school wants protected. Return to the poster to change your selection.</p>
+   <fieldset class="protected"><legend class="sr">Select all protected layers</legend>${clientKeys.map(k=>option(names[k],k,j.protected.includes(k),'checkbox','protected')).join('')}</fieldset>
+   <div class="modal-actions">${button('close','Return to poster','secondary')}${button('sendInspection','Submit inspection','primary','arrow')}</div>`);
+ }else if(j.phase===1){
+   openDialog('Send your first proof?',`<p>The client will review this version. Your proof settings and layer arrangement will be recorded. You can make the client’s next change on this same file.</p><div class="modal-actions">${button('close','Keep editing','secondary')}${button('sendProof','Send proof','primary','arrow')}</div>`);
+ }else if(j.phase===2){
+   j.phase=3;j.checked=0;clearHistory('jazz');show(true);
+ }else{
+  openDialog('Which copy will you hand off?',`<p>The school wants to reopen the adjustment and change the settings later. Which version should you deliver?</p>
+   <fieldset class="format-options"><legend class="sr">Select one copy</legend>${[['flat','JPEG proof','A flattened image for viewing'],['layers','Layered PSD','A project with separate layers']].map(([k,a,b])=>`<label class="format-card"><input type="radio" name="handoff" value="${k}" ${j.format===k?'checked':''}><span><b>${a}</b><small>${b}</small></span></label>`).join('')}</fieldset>
+  <p class="sim-note">Simulated delivery only. No file will be written to your computer.</p><p id="handoffNote" role="status"></p>
+  <div class="modal-actions">${button('close','Back','secondary')}${button('compareJob','Compare posters','primary','arrow')}</div>`);
  }
- return rows;
+}
+function sendInspection(){
+ const j=data.client;
+ if(j.phase!==0)return;
+ j.chosen=j.work.pick;j.phase=1;
+ // Restore the untouched source for the proof. The inspection evidence stays with this attempt.
+ j.work={...starting('jazz'),pick:j.chosen};
+ clearHistory('jazz');modal.close();show(true);
+}
+function sendProof(){
+ const j=data.client;
+ if(j.phase!==1)return;
+ j.proof=structuredCopy(j.work);j.phase=2;clearHistory('jazz');
+ modal.close();show(true);
+ openDialog('A message from the client',`<div class="format-tag">East Ascension High School · ${clients[j.variant].name}</div><p>${clientBrief(j)}</p><div class="modal-actions">${button('close','Revise this proof','primary','arrow')}</div>`);
+}
+function compareJob(){
+ const j=data.client;
+ if(!j.format){$('handoffNote').textContent='Choose one copy first.';return}
+ j.mode='compare';modal.close();show(true);
+}
+function deliver(){
+ const j=data.client;
+ if(data.page!==4||j.mode!=='compare'||j.phase!==3)return;
+ if(!j.answer.length)return toast('Choose at least one layer or select No change.');
+ j.mode='result';data.attempts.push(structuredCopy(j));clearHistory('jazz');
+ go(5);
+}
+function nextClient(){
+ if(!data.assess.post.done||data.client.mode!=='result')return go(4);
+ const last=data.client.variant;
+ const v=last?3-last:(Math.random()<.5?1:2);
+ data.client=freshJob(v);configureClient();clearHistory('jazz');resetDesktop();go(4);
+}
+function restartStage(){
+ const j=data.client;
+ modal.close();clearHistory('jazz');
+ j.work=j.phase>=2?structuredCopy(j.proof):starting('jazz');
+ if(j.phase===0){j.inspected=[];j.protected=[];j.concealed=[]}
+ if(j.phase===3)j.phase=2;
+ j.checked=0;j.format='';j.answer=[];desktop.key='';show(true);
+}
+function evidenceKey(s){
+ return JSON.stringify([s.at,s.token,s.clip,s.b,s.c,s.hidden.filter(k=>k!=='adj').sort()]);
+}
+function logVisibility(j,w,key,solo){
+ if(j.phase===0){
+   if(solo)j.concealed=[];
+   else if(w.hidden.includes(key)){
+     if(j.concealed.includes(key)&&!j.inspected.includes(key))j.inspected.push(key);
+     j.concealed=j.concealed.filter(k=>k!==key);
+   }else if(!j.concealed.includes(key))j.concealed.push(key);
+ }
+ if(j.phase===3&&key==='adj'&&!solo){
+   if(!w.hidden.includes('adj'))j.checked=1;
+   else if(j.checked===1)j.checked=2;
+ }
+}
+function reviewLink(type,num,label){
+ return button('reviewTopic',label,'text-link','arrow',`data-kind="${type}" data-num="${num}"`);
+}
+function reviewTopic(el){
+ const kind=el.dataset.kind,n=Number(el.dataset.num);
+ if(kind==='concept'){
+   data.concepts.part=n;go(7);
+ }else{
+   data.replay={id:kind,lab:makeExercise(kind,n)};
+   clearHistory(kind);desktop.key='';go(kind==='art'?2:3);
+ }
+}
+function nextTip(j,i){
+ const subject=artLabel(j.variant,'sax');
+ return [
+ [`Check the artwork on the selected row. The school asked for ${subject}.`,'art',0],
+ [`Switch ${subject} off and on to confirm its identity.`,'art',0],
+ [`Protect all nine other layers, including the separate shadow.`,'art',0],
+ ['Add a Brightness/Contrast adjustment to the proof.','concept',0],
+ [`Place the adjustment directly above ${subject}.`,'field',2],
+ ['In the first proof, check both values against the original request of +25 and +10.','concept',1],
+ [`Clip to ${subject}. Check the arrow, visibility and surrounding artwork.`,'concept',2],
+ ['Select the original adjustment and change its settings in Properties. Rebuilding the layer loses the link to the proof.','concept',0],
+ ['The second request asks for +15 Brightness and +5 Contrast.','concept',1],
+ ['Keep every original layer visible and exclude it from the adjustment unless it is the subject.','field',2],
+ ['After the last change, switch the adjustment off and on. Compare all ten layers and include any unintended differences.','field',0],
+ ['Choose the layered PSD. A flattened JPEG lacks the separate adjustment controls.','concept',0]
+ ][i];
+}
+function topicShortcut(kind,n){
+ return reviewLink(kind,n,kind==='concept'?'Review '+lessonNames[n]:'Practice · '+exercises[kind][n].title);
+}
+function attemptCard(j,i,expanded){
+ const r=evaluate(j),title=clients[j.variant].name;
+ const state=s=>!s.at?'No adjustment':`${artLabel(j.variant,s.at)} · ${s.clip?'clipped':'unclipped'} · ${s.b>0?'+':''}${s.b} / ${s.c>0?'+':''}${s.c}${s.hidden.length?' · '+s.hidden.length+' hidden':''}`;
+ return `<details class="try-card" ${expanded?'open':''}><summary><span>Attempt ${i+1} &nbsp;·&nbsp; ${title}</span><span class="${r.mastered?'good':'again'}">${r.score}/100 &nbsp; ${r.band}</span></summary>
+ <div class="try-content"><p>Proof &nbsp; ${state(j.proof)}<br>Revision &nbsp; ${state(j.work)} · ${j.format==='flat'?'JPEG':'Layered PSD'}</p>
+ <h3>Critical requirements · ${r.critical.filter(Boolean).length}/4</h3>
+ ${essentials.map((t,n)=>`<div class="critical"><strong class="${r.critical[n]?'good':'again'}">${r.critical[n]?'Met':'Review'}</strong>${t}</div>`).join('')}
+ ${areas.map((part,n)=>`<h3>${'ABCD'[n]} &nbsp; ${part}<span>${r.earned.slice(cuts[n],cuts[n+1]).reduce((a,b)=>a+b,0)}/${partPoints[n]}</span></h3>`+
+    standards.map((label,k)=>{
+      if(k<cuts[n]||k>=cuts[n+1])return '';
+      const [tip,kind,num]=nextTip(j,k);
+      return `<div class="criterion"><div>${label}${r.passed[k]?'':`<p>${tip}</p>${topicShortcut(kind,num)}`}</div><b class="${r.passed[k]?'good':'again'}">${r.earned[k]}/${weights[k]}</b></div>`;
+    }).join('')).join('')}</div></details>`;
+}
+function assessmentSummary(){
+ const h=data.attempts,r=h.map(evaluate),best=r.reduce((ix,e,i)=>e.score>r[ix].score||e.score===r[ix].score&&e.mastered&&!r[ix].mastered?i:ix,0);
+ const firstMaster=r.findIndex(s=>s.mastered),pre=surveyScore('pre'),post=surveyScore('post'),growth=post-pre;
+ return {h,r,best,firstMaster,pre,post,growth};
 }
 function report(){
- const l=data.labs.jazz,next=recommendation();
- const line=l.best?(l.best.points===4?(l.first.points===4?'Mastered on the first attempt':'Mastered after revision'):'Ready for a retry'):'Complete Jazz Night for a grade';
- main.innerHTML=intro('My results','The concept checks, demo, and practice posters guide your review. Only Jazz Night counts toward your course grade.')+
- '<div class="report-top"><div><div class="score">'+(l.best?scoreText('jazz',l.best.points):'In progress')+'</div><p>'+line+'</p></div>'+button('print','Print or save report','secondary','print')+'</div>'+
- '<div class="work-grid"><div class="card result-table">'+resultRows().map(([title,details],i)=>'<div class="step-result"><div><b>'+title+'</b><p>'+details+'</p></div>'+button('go','Open','secondary small-btn','arrow','data-page="'+sequence[i]+'" aria-label="Open '+title+'"')+'</div>').join('')+'</div>'+
- '<div class="card next-card"><div class="eyebrow">Next Steps</div><h2>'+next[0]+'</h2><p>'+next[1]+'</p>'+button('go',next[2]===6?'Try bonus poster':'Open '+steps[next[2]],'primary wide','arrow','data-page="'+next[2]+'"')+rating('post')+
- (data.pre&&data.post?'<p class="mini">Confidence before '+data.pre+'/5 · after '+data.post+'/5</p>':'')+'</div></div>';
+ const {h,r,best,firstMaster,pre,post,growth}=assessmentSummary();
+ const n=h.length,latest=r.at(-1),miss=latest.passed.indexOf(false);
+ const unfilled=sequence.filter(i=>i!==4&&i!==5&&!scoresDone()[i]);
+ const complete=doneCount()===7;
+ const result=complete?'Course mastered':firstMaster>=0?'Project mastered':'Keep practicing';
+ const tip=miss<0?null:nextTip(h.at(-1),miss);
+ const action=data.client.mode!=='result'?'Resume '+steps[4]:firstMaster>=0?'Try another poster':'Start reassessment';
+ const delta=(growth>0?'+':'')+growth;
+ const confidence=a=>a?a+'/5':'Skipped';
+ const facts=[['First',r[0].score+'/100'],['Latest',latest.score+'/100'],['Best',r[best].score+'/100'],['Attempts',n]];
+ main.innerHTML=taskBanner('My results',`<strong>${result}</strong> · ${doneCount()}/7 sections complete. ${firstMaster>=0?'All four critical requirements were met on attempt '+(firstMaster+1)+' with '+r[firstMaster].score+'/100.':'Earn 90 or higher and meet all four critical requirements on the same submission.'}`,
+ button('print','Print or save report','primary','print')+button('csv','Download results CSV','small-back','down'))+
+ `<article class="record"><div class="kicker">Client project &nbsp; / &nbsp; ${result}</div><h2>${firstMaster>=0?'Mastery on attempt '+(firstMaster+1):'Next steps for your revision'}</h2>
+ <div class="metrics">${facts.map(([label,value])=>`<div>${label}<b>${value}</b></div>`).join('')}</div>
+ <p>Best score on attempt ${best+1} · ${r[best].band} · ${r[best].critical.filter(Boolean).length}/4 critical requirements met.</p>
+ <section class="plan"><h3>Next steps</h3>
+ ${tip?`<p>From your latest submission &nbsp;·&nbsp; ${tip[0]}</p>${topicShortcut(tip[1],tip[2])}`:'<p>Your latest project meets every criterion. Try the bonus poster or explain how you checked the background.</p>'}
+ ${unfilled.length?`<p>Finish ${unfilled.map(x=>steps[x]).join(', ')} to complete your course work.</p>`:''}
+ <div class="plan-actions">${unfilled.length?button('go','Continue '+steps[unfilled[0]],'secondary','arrow','data-page="'+unfilled[0]+'"'):''}
+ ${button('nextClient',action,'primary','arrow')}${firstMaster>=0?button('go','Bonus Open Mic','secondary','','data-page="6"'):''}</div></section>
+ <h2>Client submissions</h2><p>Each submission stands alone. Expand one to review all 12 criteria. The first, latest and best scores include every submitted project.</p>
+ ${h.map((j,i)=>attemptCard(j,i,i===n-1)).reverse().join('')}
+ <h2>Knowledge checks</h2>
+ <p>Before ${pre}% · After ${post}% · ${delta} percentage points${data.assess.late?' (late start)':''}. These five questions do not affect your grade.</p>
+ ${data.assess.late?'<p>You saw part of the course before the first check. Interpret this difference with care.</p>':''}
+ <div class="table-scroll"><table><thead><tr><th>Skill</th><th>Before</th><th>After</th></tr></thead><tbody>
+ ${domains.map((d,i)=>`<tr><th>${d}${data.assess.post.a[i]===surveys.post[i][2]?'':'<br>'+[topicShortcut('art',0),topicShortcut('concept',0),topicShortcut('concept',1),topicShortcut('concept',2),topicShortcut('concept',0)][i]}</th>${['pre','post'].map(k=>`<td>${data.assess[k].a[i]===surveys[k][i][2]?'Correct':'Review'}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+ <p>Confidence · Before ${confidence(data.pre)} · After ${confidence(data.post)} ${data.pre&&data.post?' · Change '+(data.post>data.pre?'+':'')+(data.post-data.pre):''}</p>
+ <h2>Practice record</h2><p>Spot the change · ${data.diagnostic.passed?'Complete':'Incomplete'} · ${data.diagnostic.tries} checks<br>Concepts · ${conceptSummary()}<br>Open Mic · ${data.walk.high}/8 demo steps</p>
+ ${['art','field'].map(id=>{const l=data.labs[id];return `<p>${projects[id].name} · ${data.practice[id].index}/3 exercises · ${l.tries} poster attempts · ${l.best?'Best '+l.best.points+'/4':'Poster pending'}</p>`}).join('')}
+ ${data.legacy===null?'':`<p>Previous course version · Jazz Night ${data.legacy*25}/100. This earlier rubric is kept separately.</p>`}
+ <p class="local-note">Scores stay in this browser profile. Download a progress file to resume elsewhere. Print and CSV include results only.</p></article>`;
 }
 function printReport(){
- const rows=resultRows(),j=data.labs.jazz;
- const title='Fix the Subject, Not the Background';
- const next=recommendation();
- $('printout').innerHTML='<h1>'+title+'</h1><p>CurioForge Layer Logic &nbsp; / &nbsp; Browser simulation &nbsp; / &nbsp; '+new Date().toLocaleDateString()+'</p><h2>Jazz Night score &nbsp; '+(j.best?scoreText('jazz',j.best.points):'In progress')+'</h2><table><tr><th>Section</th><th>Progress</th></tr>'+
- rows.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>').join('')+'</table>'+
- (j.best?'<h2>Best complete submission</h2>'+j.best.passed.map((ok,i)=>'<p>'+criteria[i]+' — '+(ok?'25/25':'0/25')+'</p>').join(''):'')+'<h2>Next Steps</h2><p>'+next[1]+'</p>';
- window.print();
+ if(!data.assess.post.done||!main.querySelector('.record'))return go(5);
+ const copy=main.querySelector('.record').cloneNode(true);
+ copy.querySelectorAll('button,.local-note').forEach(el=>el.remove());
+ copy.querySelectorAll('details').forEach(el=>el.open=true);
+ $('printout').innerHTML=`<h1>Layer Logic Studio · ${doneCount()}/7 complete</h1><p>Fix the Subject, Not the Background &nbsp; · &nbsp; ${new Date().toLocaleDateString()}</p>`;
+ $('printout').append(copy);window.print();
 }
+function downloadReport(){
+ if(!data.assess.post.done)return;
+ const {h,r,best,firstMaster,pre,post,growth}=assessmentSummary();
+ const fields=['Attempt','Poster','Form','Score','Band','Project mastered','First score','Best score','Latest score','Attempts','First mastery attempt','Sections complete','Before %','After %','Change in percentage points','Late start','Confidence before','Confidence after',...domains.map(d=>d+' before'),...domains.map(d=>d+' after'),...standards,...essentials,'Proof brightness','Proof contrast','Revised brightness','Revised contrast','Copy','Art Show attempts','Art Show best / 4','Field Day attempts','Field Day best / 4'];
+ const items=k=>surveys[k].map((q,i)=>Number(data.assess[k].a[i]===q[2]));
+ const rows=h.map((j,i)=>[i+1,clients[j.variant].name,'ABC'[j.variant],r[i].score,r[i].band,r[i].mastered,r[0].score,r[best].score,r.at(-1).score,h.length,firstMaster<0?'':firstMaster+1,doneCount(),pre,post,growth,data.assess.late,data.pre||'',data.post||'',...items('pre'),...items('post'),...r[i].earned,...r[i].critical,j.proof.b,j.proof.c,j.work.b,j.work.c,j.format,...['art','field'].flatMap(k=>[data.labs[k].tries,data.labs[k].best?.points??''])]);
+ const file=[fields,...rows].map(row=>row.map(x=>'"'+String(x).replaceAll('"','""')+'"').join(',')).join('\r\n');
+ const url=URL.createObjectURL(new Blob(['\uFEFF',file],{type:'text/csv;charset=utf-8'}));
+ const a=document.createElement('a');a.download='Layer_Logic_Results.csv';a.href=url;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+
+
+function methodsCopy(i){
+ if(i===0)return `Select the artwork first. In <strong>Adjustments</strong>, choose the sun under Single adjustments. Or use the <strong>half-filled circle</strong> at the bottom of Layers and choose Brightness/Contrast. Both place a separate row above your selection.`;
+ if(i===1)return `In Properties, try changing Brightness, then Contrast. Return both to zero. A layered PSD can keep these controls for a later revision. A JPEG proof combines the layers.`;
+ return `Put the adjustment directly above the artwork. Select the adjustment and choose <strong>Layer → Create Clipping Mask</strong>, right-click it and choose <strong>Create Clipping Mask</strong>, or hold <strong>Alt</strong> (Mac <strong>Option</strong>) and click its bottom edge where the two rows meet. Look for the bent arrow.`;
+}
+function methodGuide(i){
+ const paths=[
+  [['Adjustments panel','Select Microphone. Open Adjustments and find Single adjustments. Choose the sun icon for Brightness/Contrast.'],['Layers panel','Select Microphone. Click the half-filled circle at the bottom of Layers, then choose Brightness/Contrast.']],
+  [['Brightness','Change Brightness to make the selected area lighter or darker.'],['Contrast','Change Contrast to increase or reduce the separation between dark and light tones.']],
+  [['Layer menu','Select the adjustment. Choose Layer → Create Clipping Mask.'],['Layer context menu','Right-click the adjustment and choose Create Clipping Mask. Its three-dot menu and Shift+F10 open the same commands.'],['Layer boundary','Hold Alt (Windows) or Option (Mac) and click the dividing line at the bottom of the adjustment row, just above its base. Repeat to release the mask.']]
+ ];
+ const mark=i===0?['sun','addAdjustment']:i===1?['sun','contrast']:['clipPS','more','clip'];
+ return `<div class="method-guide"><h3>${['Two ways to add the same adjustment','Two settings in Properties','Three ways to clip the adjustment'][i]}</h3>
+ ${paths[i].map(([name,desc],n)=>`<div class="method-path"><span>${glyph(mark[n])||icon('sun')}</span><div><b>${name}</b><p>${desc}</p></div></div>`).join('')}
+ <p>${['Both routes create an editable row directly above Microphone. Choose Reset example to try the other route.','An editable, layered PSD preserves the adjustment. JPEG combines the visible artwork and effects into one image.','Each method produces a bent arrow beside the adjustment. It points to the artwork immediately below. Try each route on a fresh example.'][i]}</p>${button('tryMethods','Try in the workspace','primary','arrow')}</div>`;
+}
+function newSandbox(i){
+ return {mode:'edit',answer:[],work:{...original(),pick:i===0?'mic':'adj',at:i===0?null:'mic',b:i===2?35:0,c:0}};
+}
+function tryMethods(){
+ if(data.page!==7)return;
+ modal.close();data.sandbox=newSandbox(data.concepts.part);desktop.key='';clearHistory('mic');go(6);
+}
+function labActions(s){
+ const i=data.concepts.part,w=s.work;
+ const ok=i===0?w.at==='mic':i===2?w.at==='mic'&&w.clip&&w.b===35:!!(w.at&&(w.b||w.c));
+ const message=ok?['A separate adjustment now sits above Microphone. Reset to try the other route.','Compare the highlights and shadows. Reset to try another value.','The arrow points to Microphone. The curtain has returned to its original shade. Reset to try another method.'][i]:'';
+ return `<div class="lab-note" role="status">${message}</div>`+button('resetExample','Reset example','small-back','reset')+button('go','Return to lesson','primary','arrow','data-page="7"');
+}
+function rubric(){
+ openDialog('Goal & success criteria',`<p>Brighten one subject, protect the rest of the design, and revise your edit when the school changes the brief.</p><h3>Client project · 100 points</h3><p>Earn at least 90 points and meet all four critical requirements in one attempt. Complete all seven sections to master the course.</p>
+ <ul>${essentials.map(x=>`<li>${x}</li>`).join('')}</ul>
+ ${areas.map((label,i)=>`<h3>${'ABCD'[i]} · ${label} · ${partPoints[i]} points</h3><ul>${standards.slice(cuts[i],cuts[i+1]).map((t,k)=>`<li>${t} · ${weights[cuts[i]+k]} points</li>`).join('')}</ul>`).join('')}
+ <p>100 earns Exemplary. Scores of 90–99 earn Mastered when all critical requirements are met. Missing a critical requirement means you need a revision. Scores of 80–89 are Approaching mastery, 70–79 are Developing, and a score below 70 calls for additional practice.</p>
+ <p>Use any available method to achieve the requested result. Practice and knowledge checks carry no points. Your report keeps every submission separate.</p><div class="modal-actions">${button('close','Return to lesson')}</div>`);
+}
+function extensionAction(a,el){
+ switch(a){
+  case 'methods':openDialog('In the workspace',methodGuide(data.concepts.part));break;
+  case 'tryMethods':tryMethods();break;
+  case 'resetExample':data.sandbox=newSandbox(data.concepts.part);clearHistory('mic');desktop.key='';show(true);break;
+  case 'surveyNext':submitAnswer();break;
+  case 'advanceJob':advanceJob();break;
+  case 'sendInspection':sendInspection();break;
+  case 'sendProof':sendProof();break;
+  case 'compareJob':compareJob();break;
+  case 'deliver':deliver();break;
+  case 'backToJob':data.client.mode='edit';show(true);break;
+  case 'nextClient':nextClient();break;
+  case 'reviewTopic':reviewTopic(el);break;
+  case 'csv':downloadReport();break;
+  default:return false;
+ }
+ return true;
+}
+
 
 // Shared viewport and workspace controls. The lesson's state remains the source of truth.
 Object.assign(vectors,{
@@ -1085,8 +1580,11 @@ function taskBanner(title,sub,action=''){
  let tag=drill?projects[id].name+' · '+(drill.index+1)+' of '+exercises[id].length:
    data.page===7?'Lesson '+(data.concepts.part+1)+' of 3':data.page===0?'Open Mic':data.page===5?'Course summary':id?projects[id].name:'';
  if(id&&!drill&&labNow().mode==='edit')tag=id==='jazz'?'Final · 100 points':id==='mic'?'Bonus practice':'Practice project';
+ if(data.sandbox)tag='Practice example';
+ if(id==='jazz')tag='Part '+'ABCD'[data.client.phase]+' · '+partPoints[data.client.phase]+' points';
+ if(data.page===0&&!data.assess.pre.done||data.page===5&&!data.assess.post.done)tag='Ungraded';
  const passed=(data.page===7&&currentClip().mode==='pass')||(data.page===0&&data.diagnostic.passed)||drill?.response===true;
- const label=data.page===5||id&&labNow().mode==='result'?'Results':passed?'Next step':'Your task';
+ const label=data.page===5&&data.assess.post.done||id&&labNow().mode==='result'?'Results':passed?'Next step':'Your task';
  const extra=id==='jazz'&&!drill&&labNow().mode==='edit'?'View brief':'Directions';
  return '<section id="assignment" aria-label="Current instructions"><div class="task-symbol">'+icon('flag')+'</div><div class="brief"><div class="brief-label"><b>'+label+'</b><span>'+tag+'</span></div><h1>'+title+'</h1><p>'+sub+'</p></div><div class="task-buttons">'+cmdButton('directions',extra,'details','task-info')+'<div id="primaryTask">'+action+'</div></div></section>';
 }
@@ -1095,10 +1593,13 @@ function taskDetails(){
  const title=$('assignment').querySelector('h1').textContent;
  const task=$('assignment').querySelector('p').innerHTML;
  let info=[];
- if(data.page===0)info=data.diagnostic.passed?['Choose Learn the concepts. You can play each video or read the study notes, then take the same three checks.','In Art Show you’ll use the tools, menus, and Layers panel to make your own edit.']:['Compare the microphone grille, red curtain, and lettering. Use Zoom if a detail is hard to see.','Select every part that is brighter in the edited poster. The client asked for only the microphone to change.','Check your answer. If you miss a detail, use the feedback and try again.'];
- else if(data.page===7)info=['Choose Play or read the study notes. Pause and replay as needed.','Choose Go to check when you are ready. The third lesson pauses for your prediction before you see the result.','Earn 1/1 on each check to open the demo and editing projects. Try again as often as you need. Only Jazz Night counts toward your course grade.'];
+ if(data.page===0&&!data.assess.pre.done||data.page===5&&!data.assess.post.done)info=['Choose one answer for each question. Submit each answer to continue.','Your first answers are recorded for comparison. These questions carry no points.'];
+ else if(data.sandbox)info=['Try any of the methods. Choose Reset example to work on a fresh copy.','Return to lesson when you are ready. Your graded work stays separate.'];
+ else if(data.page===4)info=['This is an independent client project. Each proof is recorded when you submit it.','You can pause and resume. Each completed submission is graded separately.'];
+ else if(data.page===0)info=data.diagnostic.passed?['Choose Learn the concepts. You can play each video or read the study notes, then take the same three checks.','In Art Show you’ll use the tools, menus, and Layers panel to make your own edit.']:['Compare the microphone grille, red curtain, and lettering. Use Zoom if a detail is hard to see.','Select every part that is brighter in the edited poster. The client asked for only the microphone to change.','Check your answer. If you miss a detail, use the feedback and try again.'];
+ else if(data.page===7)info=['Choose Play or read the study notes. Pause and replay as needed.','Choose Go to check when you are ready. The third lesson pauses for your prediction before you see the result.','Earn 1/1 on each check to open the demo and editing projects. Try again as often as you need. Only the client project counts toward your course grade.'];
  else if(data.page===1)info=['Follow the gold outline. Complete each action in the workspace to reveal the next step.','Choose Show me where to locate the current control. Right-click a layer, use its three-dot button, or press Shift+F10 for its menu.','After comparing both views, start Art Show and choose the tools yourself.'];
- else if(data.page===5)info=['Open a section to complete or revise it. Check the Next Steps recommendation.','Use Print or save report to keep your results. Save & resume downloads a separate progress file.'];
+ else if(data.page===5)info=['Review each submission and choose a suggested practice activity. Your best score and first qualifying attempt are saved separately.','Use Print or save report to keep your results. Save & resume downloads a separate progress file.'];
  else if(lab.mode==='result')info=['Read the feedback for each check and open the suggested review.','Choose Revise poster or Compare again if a check needs work. Your best complete score counts.'];
  else if(lab.mode==='compare')info=['Compare every element of the original poster with your edited copy. Enlarge either preview for a closer look.','Select every detail that changed, even if you changed the wrong part. If the posters match, choose No change.','Select Grade now for immediate feedback on all four checks.'];
  else if(drill){
@@ -1110,20 +1611,21 @@ function taskDetails(){
     ],
     field:[
       ['Check the eyes beside the layers. Look for the adjustment that is switched off.','Restore its visibility. Confirm that it is clipped to Runner and that the two values are +15 and 0.'],
-      ['Select Brightness/Contrast and inspect both values in Properties.','Make the clip point to Runner. Use Original to confirm that the track stays the same.']
+      ['Select Brightness/Contrast and inspect both values in Properties.','Make the clip point to Runner. Use Original to confirm that the track stays the same.'],
+      ['Restore the requested result with a single adjustment and all the original artwork. You can compare the target and your poster.']
     ]
    };
    info=drill.response===true?[exercises[id][drill.index].why,'Continue using the button in the project brief.']:guides[id][drill.index].concat('Choose Check work. Read the feedback and continue when the check passes.');
  }else if(id==='art')info=['Use the same technique you practiced in Open Mic. Choose the tools and panels yourself.','Keep the lettering and blue wall unchanged. Compare the brush with the original.','Choose Check editability. Answer the question and compare the posters to get feedback.'];
  else if(id==='field')info=['Find the adjustment above the trophy. Repair its position so the clipping arrow points to Runner.','Keep Brightness at +15 and Contrast at 0. Use Original to check the track, trophy, and lettering.','Answer the editability question, compare the two posters, and select Grade now.'];
  else info=['Use a visible Brightness/Contrast adjustment with the requested values.','Clip the edit to the named subject. All other artwork should match the original.','Choose Check editability to answer the question about future revisions.','Use the comparison to report every visible change, then select Grade now.'];
- const goal=data.page===0?'<h3>Fix the Subject, Not the Background</h3><p>By the end, you’ll brighten one subject, protect the rest of the poster, choose an editable copy, and identify what changed. Open Success criteria for the four checks that count toward your grade.</p>':'';
+ const goal=data.page===0?'<h3>Fix the Subject, Not the Background</h3><p>By the end, you’ll brighten one subject, protect the rest of the poster, choose an editable copy, and identify what changed. Open Success criteria for the scoring guide.</p>':'';
  openDialog(title,goal+'<div class="task-recap">'+task+'</div><ol class="task-steps">'+info.map(t=>'<li>'+t+'</li>').join('')+'</ol><div class="modal-actions">'+button('close','Back to task','primary','arrow')+'</div>');
 }
 function finishWorkspace(){
  const lab=labNow(),id=currentId();
  const board=main.querySelector('.stage-main,.work-grid:has(.pair)');
- const key=[data.page,lab?.mode,activeExercise(id)?.index,data.page===1?data.walk.n:''].join('.');
+ const key=[data.page,lab?.mode,lab?.phase,activeExercise(id)?.index,data.page===1?data.walk.n:''].join('.');
  main.className=board?'in-studio':'reading';
  if(key!==desktop.key){
    scrolls.clear();desktop.key=key;desktop.scale=1;desktop.dx=desktop.dy=0;desktop.tool=editing()?'move':'zoom';
@@ -1275,8 +1777,7 @@ function parseDesktopMenus(){
  }
 }
 parseDesktopMenus();
-const onlyEyes=()=>editing()&&currentId()==='art'&&activeExercise('art')?.index===0;
-const canAdd=()=>editing()&&!onlyEyes()&&!labNow().work.at;
+const canAdd=(s=editing()?labNow().work:null)=>!!s&&!s.at&&s.pick!=='spare'&&!(data.page===4&&data.client.phase===0);
 const canEdit=()=>editing()&&!!labNow().work.at;
 const masks=['Solid Color…','Gradient…','Pattern…'];
 const adjustments=['Brightness/Contrast','Levels','Curves','Exposure','Vibrance','Hue/Saturation','Color Balance','Black & White','Photo Filter','Channel Mixer','Color Lookup','Invert','Posterize','Threshold','Gradient Map','Selective Color'];
@@ -1295,7 +1796,7 @@ function menuEntries(id,point){
  const all=it('Show All Layers','showAll',ed&&w.hidden.length);
  const change=it('Edit Adjustment…','properties',has);
  const orderMenu=sub('Arrange',menuPaths['Layer/Arrange'],isAdj);
- const deleteLayer=it('Delete Layer','remove',isAdj,'Delete');
+ const deleteLayer=it('Delete Layer','remove',isAdj||w?.pick==='spare','Delete');
  const pickMenu=()=>layerOrder(curId,w).map(k=>it(names[k],'pickLayer',true,'',{keyId:k,tick:k===w.pick}));
  const disabledList=names=>names.map(plain);
  const commands={
@@ -1303,7 +1804,7 @@ function menuEntries(id,point){
   'File/Revert':['reset',ed],
   'Edit/Undo':['undo',ed&&journal[curId].past.length>0],'Edit/Redo':['redo',ed&&journal[curId].future.length>0],
   'Edit/Keyboard Shortcuts…':['shortcuts',true],
-  'Layer/Delete/Layer':['remove',isAdj],
+  'Layer/Delete/Layer':['remove',isAdj||w?.pick==='spare'],
   'Layer/New Adjustment Layer/Brightness/Contrast…':['newLayerDialog',canAdd()],
   'Layer/Layer Content Options…':['properties',has&&isAdj],
   'Layer/Create Clipping Mask':['clip',isAdj&&has,{},layerScope],
@@ -1341,7 +1842,7 @@ function menuEntries(id,point){
    const clipTools=[vis,it('Show Only This Layer','solo',ed,altKey+'+click eye'),all];
    if(id==='panelMenu')return [it('New Layer…'),it('New Group…'),it('New Group from Layers…'),it('New Artboard…'),it('New Artboard from Layers…'),it('New Frame from Layers…'),'-',...common.slice(1),'-',it('Animation Options…'),it('Panel Options…'),it('Close','layersToggle',true),it('Close Tab Group','layersToggle',true)];
    const nearby=has&&!isAdj&&w.pick!==w.at?[it('Move adjustment above '+names[w.pick],'moveHere',true)]:[];
-   return [common[0],'-',...clipTools,...(isAdj?[change,clip,orderMenu,it('Reset Adjustment','resetValues',has),deleteLayer]:[sub('New Adjustment Layer',menuPaths['Layer/New Adjustment Layer'],canAdd()),...nearby,clip]),'-',
+   return [common[0],'-',...clipTools,...(w.pick==='spare'?[deleteLayer]:isAdj?[change,clip,orderMenu,it('Reset Adjustment','resetValues',has),deleteLayer]:[sub('New Adjustment Layer',menuPaths['Layer/New Adjustment Layer'],canAdd()),...nearby,clip]),'-',
     ...common.slice(2).filter(e=>e!==clip&&e!==deleteLayer),'-',sub('Color','colors',false),sub('Mask','masks',false),it('Copy CSS'),it('Copy SVG')];
  }
  if(id==='colors')return disabledList(['No Color','Red','Orange','Yellow','Green','Blue','Violet','Gray','Magenta','Fuchsia','Seafoam','Indigo']);
@@ -1441,7 +1942,7 @@ function controlMenu(id,txt,label,cls=''){
 function layerRow(id,k,s){
  const visible=!s.hidden.includes(k),selected=s.pick===k,adj=k==='adj',clip=adj&&s.clip,label=names[k];
  const eye=tool('visibility',(visible?'Hide ':'Show ')+label,visible?'eye':'hide','data-key="'+k+'" aria-pressed="'+visible+'"');
- const thumb=adj?(clip?'<span class="clip-arr" title="Clipped to '+names[s.at]+'">'+glyph('clip')+'</span>':'')+'<span class="adj-thumb thumb" title="Brightness/Contrast properties">'+glyph('sun')+'</span><span class="mask-link" title="Linked mask">'+glyph('linkMini')+'</span><span class="white-mask" title="Layer mask · Unavailable in this task"></span>':'<canvas data-thumb="'+k+'" class="thumb" width="64" height="60" aria-hidden="true"></canvas>';
+ const thumb=k==='spare'?'<span class="adj-thumb thumb">'+glyph('sun')+'</span>':adj?(clip?'<span class="clip-arr" title="Clipped to '+names[s.at]+'">'+glyph('clip')+'</span>':'')+'<span class="adj-thumb thumb" title="Brightness/Contrast properties">'+glyph('sun')+'</span><span class="mask-link" title="Linked mask">'+glyph('linkMini')+'</span><span class="white-mask" title="Layer mask · Unavailable in this task"></span>':'<canvas data-thumb="'+k+'" class="thumb" width="64" height="60" aria-hidden="true"></canvas>';
  const name=adj?'Brightness/Contrast 1':label;
  return '<div class="layer '+(adj?'selectable ':'')+(selected?'chosen ':'')+(visible?'':'off ')+(s.clip&&k===s.at?'base-target':'')+'" data-layer="'+k+'" '+(adj?'draggable="true"':'')+'>'+eye+'<button class="pick" data-do="pick" data-key="'+k+'" aria-label="'+label+'" aria-pressed="'+selected+'" title="'+name+'">'+thumb+'<span class="ps-layer-name">'+name+'</span></button>'+pbutton('layerContext',label+' options','more','data-key="'+k+'"',true,'rowmore')+(adj?'<span class="clip-edge" title="Alt-click or Option-click to toggle clipping"></span>':'')+'</div>'
 }
@@ -1451,15 +1952,15 @@ function layerPanel(id,s){
  '<div class="filters">'+controlMenu('modes','Normal','Blending mode','blend')+'<span class="dim-txt">Opacity</span><span class="fake-field" title="Opacity · Unavailable in this task">100% ▾</span></div>'+
  '<div class="filters lockbar"><span>Lock</span>'+[['Lock transparent pixels','lock-transparent'],['Lock image pixels','lock-image'],['Lock position','lock-position'],['Prevent auto-nesting into and out of artboards','artLock'],['Lock all','lock-all']].map(([a,b])=>inactive(a,b)).join('')+'<span class="dim-txt">Fill</span><span class="fake-field">100% ▾</span></div>';
  const low='<div class="layer-bottom">'+inactive('Link layers','linkLayers')+popupIcon('fx','Add a layer style','layerFx','dimmed')+inactive('Add layer mask','addMask')+
- pbutton('adjustMenu','Create new fill or adjustment layer','addAdjustment','aria-haspopup="menu"',true,canAdd()?'':'dimmed')+inactive('Create a new group','group')+inactive('Create a new layer','newLayer')+
- pbutton('remove','Delete layer','trash','',s.pick==='adj')+'</div>';
+ pbutton('adjustMenu','Create new fill or adjustment layer','addAdjustment','aria-haspopup="menu"',true,canAdd(s)?'':'dimmed')+inactive('Create a new group','group')+inactive('Create a new layer','newLayer')+
+ pbutton('remove','Delete layer','trash','',s.pick==='adj'||s.pick==='spare')+'</div>';
  return '<section id="layersPanel" class="layer-panel ps-section" data-fold="'+deskState.layers+'">'+psSectionTitle('Layers','layers','<button class="ps-tab" disabled>Channels</button><button class="ps-tab" disabled>Paths</button>','panelMenu')+
  '<div class="layer-scroll" data-scroll="layers" tabindex="0" role="region" aria-label="Layer controls and rows"><div class="layer-head">'+controls+'</div><div id="stack">'+layerOrder(id,s).map(k=>layerRow(id,k,s)).join('')+'</div></div>'+low+'</section>'
 }
 const adjustmentKeys=['sun','levels','curves','exposure','vibrance','hue','balance','bw','photo','channel','lookup','invert','posterize','threshold','gradient','selective'];
 function adjustmentPanel(s){
  let adjust=adjustments.map((name,i)=>{
-  const usable=i===0&&canAdd();
+  const usable=i===0&&canAdd(s);
   const btn=cmdButton('add',glyph(adjustmentKeys[i])+(deskState.list?name:''),'','adj-cell','aria-label="'+name+' adjustment" title="'+name+(usable?'':' · Unavailable for this task')+'" '+(usable?'':'disabled'));
   return '<span class="adj-wrap" data-label="'+name+'" title="'+name+'">'+btn+'</span>';
  });
@@ -1478,6 +1979,7 @@ function dockPanel(id,s){
  let content='';
  if(desktop.tab==='Adjustments')content=adjustmentPanel(s);
  else if(hist)content=historyPanel(id);
+ else if(s.pick==='spare')content='<div class="pixel-props"><b>Brightness/Contrast 2</b><p>Brightness −20 · Contrast +28<br>All visible artwork</p>'+cmdButton('remove','Delete layer','trash','secondary')+'</div>';
  else if(ed)content='<div class="adj-controls"><div class="prop-title">'+glyph('sun')+inactive('Masks','addMask')+'<strong>Brightness/Contrast</strong><button disabled>Auto</button></div>'+
  range('b','Brightness',s.b,-150,150)+range('c','Contrast',s.c,-50,100)+
  '<div class="legacy"><label><input type="checkbox" disabled> Use Legacy</label><span class="scope-text">'+(s.clip?'Clipped to '+names[s.at]:'All layers below')+'</span></div>'+
@@ -1545,7 +2047,12 @@ function activateShell(){
  if(h?.textContent==='Your task')h.textContent=data.page===7?'Concept lesson':'Project brief';
  info.append(task,...main.querySelectorAll('.drill-message'));
  lesson.className='ps-center';
+ if(data.replay||data.assess.post.done&&data.page===7){
+   task.insertAdjacentHTML('beforeend',button('go','Back to my results','return-report','back','data-page="5"'));
+ }
  if(data.page===7){
+  const i=data.concepts.part;
+  task.insertAdjacentHTML('beforeend','<div class="learn-paths"><b>'+['Two ways to add an adjustment','Try the controls','Three ways to clip'][i]+'</b><p>'+methodsCopy(i)+'</p>'+button('methods','See methods & try','method-link','arrow')+'</div>');
   const article=main.querySelector('.lesson-column');
   article.append(main.querySelector('.concept-list'));lesson.append(article);rail.append(main.querySelector('.concept-side'));
  }else if(board){
@@ -1678,7 +2185,7 @@ function putMenu(id,anchor,x,y,parent,point,focus=true){
  popup.style.left=Math.max(5,x)+'px';
  popup.style.top=Math.max(5,Math.min(y,innerHeight-popup.offsetHeight-5))+'px';
  if(focus)popup.querySelector('button:enabled')?.focus({preventScroll:true});
- if(data.page===1&&data.walk.n===5&&popup.querySelector('[data-cmd=clip]:enabled'))highlight(focus);
+ if(data.page===1&&(data.walk.n===5&&popup.querySelector('[data-cmd=clip]:enabled')||data.walk.n===2&&popup.querySelector('[data-cmd=add]:enabled')))highlight(focus);
  popup.addEventListener('scroll',()=>{if(popup.nextElementSibling){while(popup.nextElementSibling)popup.nextElementSibling.remove();popup.querySelectorAll('[aria-expanded=true]').forEach(b=>b.setAttribute('aria-expanded','false'))}});
 }
 function pickLayer(key,focus=true){
@@ -1687,7 +2194,7 @@ function pickLayer(key,focus=true){
  const w=labNow().work;
  if(!layerOrder(currentId(),w).includes(key))return;
  w.pick=key;desktop.layers=true;
- deskState.layers=false;if(key==='adj'){desktop.tab='Properties';desktop.panels=true;deskState.props=false}
+ deskState.layers=false;if(key==='adj'||key==='spare'){desktop.tab='Properties';desktop.panels=true;deskState.props=false}
  show();
  if(focus)main.querySelector('.chosen .pick')?.focus({preventScroll:true});
  announce('Selected '+names[key]);
@@ -1696,6 +2203,7 @@ function toggleVisibility(key,solo=false){
  if(walkCommand('visibility',{key}))return;
  const id=currentId();
  mutate(w=>{
+  if(id==='jazz')logVisibility(data.client,w,key,solo);
   if(solo){
     const rest=layerOrder(id,w).filter(k=>k!==key);
     w.hidden=matches(w.hidden,rest)?[]:rest;
@@ -1717,7 +2225,7 @@ function addAdjustment(clipped=false){
  const w=labNow().work;
  if(w.at){pickLayer('adj');return}
  desktop.layers=true;desktop.panels=true;desktop.tab='Properties';
- mutate(s=>{s.at=s.pick;s.pick='adj';s.clip=clipped;s.b=0;s.c=0},'#bNumber',clipped?'New clipped adjustment':'New Brightness/Contrast');
+ mutate(s=>{if(data.page===4)s.token=++data.client.serial;s.at=s.pick;s.pick='adj';s.clip=clipped;s.b=0;s.c=0},'#bNumber',clipped?'New clipped adjustment':'New Brightness/Contrast');
  $('bNumber')?.select();
 }
 function toggleClip(){
@@ -1789,7 +2297,7 @@ function runCmd(cmd,el){
   case 'properties':return pickLayer('adj');
   case 'visibility':return toggleVisibility(w.pick);
   case 'solo':return toggleVisibility(w.pick,true);
-  case 'showAll':return mutate(z=>z.hidden=[],null,'Show all layers');
+  case 'showAll':return mutate(z=>{z.hidden=[];if(id==='jazz')l.concealed=[]},null,'Show all layers');
   case 'clip':return toggleClip();
   case 'moveHere':return moveAdjustment(0,w.pick);
   case 'front':return moveAdjustment(0,order[0]);
@@ -1797,7 +2305,10 @@ function runCmd(cmd,el){
   case 'up':case 'down':return moveAdjustment(cmd==='up'?-1:1);
   case 'resetValues':return mutate(s=>{s.b=0;s.c=0},null,'Reset adjustment');
   case 'remove':
-    if(!w.at)return;
+    if(w.pick==='spare'&&w.extra){
+     return mutate(s=>{s.extra=false;s.hidden=s.hidden.filter(k=>k!=='spare');s.pick=s.at?'adj':'runner'},null,'Delete Brightness/Contrast 2');
+    }
+    if(!w.at||w.pick!=='adj')return;
     desktop.tab='Adjustments';deskState.props=false;deskState.adj=false;
     return mutate(s=>{s.pick=s.at;s.at=null;s.b=0;s.c=0;s.clip=false;s.hidden=s.hidden.filter(k=>k!=='adj')},null,'Delete adjustment');
   case 'undo':return navigateHistory(h.past.length-1);
@@ -1854,7 +2365,7 @@ main.addEventListener('click',e=>{
  if(!row||!editing())return;
  const eye=e.target.closest('[data-do=visibility]');
  if(e.altKey&&eye){e.stopPropagation();e.preventDefault();toggleVisibility(row.dataset.layer,true);return}
- if(e.altKey&&labNow().work.at&&(e.target.closest('.clip-edge')||row.dataset.layer==='adj'||row.dataset.layer===labNow().work.at)){
+ if(e.altKey&&labNow().work.at&&(e.target.closest('.clip-edge')||row.dataset.layer==='adj'&&Math.abs(row.getBoundingClientRect().bottom-e.clientY)<=7||row.dataset.layer===labNow().work.at&&Math.abs(row.getBoundingClientRect().top-e.clientY)<=7)){
    e.stopPropagation();e.preventDefault();toggleClip();
  }
 },true);
@@ -1925,7 +2436,7 @@ document.addEventListener('keydown',e=>{
  else if(state.pick==='adj'&&mod&&(key==='['||key===']'||e.code==='BracketLeft'||e.code==='BracketRight')){
    const down=key==='['||e.code==='BracketLeft';
    action=e.shiftKey?(down?'bottom':'front'):(down?'down':'up');
- }else if((key==='delete'||key==='backspace')&&state.pick==='adj')action='remove';
+ }else if((key==='delete'||key==='backspace')&&['adj','spare'].includes(state.pick))action='remove';
  if(action){e.preventDefault();if(!e.repeat||action==='up'||action==='down')runCmd(action)}
 });
 document.addEventListener('keyup',e=>{if(e.code==='Space'){spaceHeld=false;endPan()}});
@@ -1939,22 +2450,14 @@ function openDialog(title,body,wide=false){
   modal.innerHTML='<div class="dialog-top"><h2 id="dialogTitle">'+title+'</h2>'+tool('close','Close dialog','cross')+'</div><div class="dialog-body">'+body+'</div>';
   modal.showModal();modal.scrollTop=0;
 }
-function rubric(){
- openDialog('Goal & success criteria','<h3>Fix the Subject, Not the Background</h3><p>I can brighten one subject on a new poster, keep the rest of the design intact, choose an editable copy, and tell exactly what changed.</p>'+
- '<h3>Jazz Night · 100 points</h3><p>Earn 25 points for each check. Meet all four on the same attempt to show mastery.</p><ol>'+
- '<li><b>Brighten the saxophone.</b> Use a visible Brightness/Contrast adjustment at Brightness +25 and Contrast 0. The saxophone must look brighter.</li>'+
- '<li><b>Protect the poster.</b> Clip the adjustment to the saxophone. Keep the spotlight, blue curtain, and lettering as they were.</li>'+
- '<li><b>Keep it editable.</b> Keep a separate adjustment layer and choose the editable copy in the knowledge check.</li>'+
- '<li><b>Verify the changes.</b> Compare your edit with the original. Select every detail that actually changed, including any mistakes.</li></ol>'+
- '<p>Practice is for learning. Your highest complete Jazz Night score counts. You can revise and retry for full credit.</p><div class="modal-actions">'+button('close','Return to lesson')+'</div>');
-}
+
 function help(){
  openDialog('Workspace guide',guideIntro()+
  '<h3>In a practice or final poster</h3><ol><li><b>Select.</b> Click a Layers row or use the Move tool (V) to select artwork on the poster. The original artwork stays in place.</li>'+
- '<li><b>Adjust.</b> Choose Layer → New Adjustment Layer → Brightness/Contrast. Choose whether to clip, then select OK. You can also add an adjustment with the half-filled circle under Layers. Edit the values in Properties.</li>'+
+ '<li><b>Adjust.</b> Start with the artwork selected. Use the sun in Adjustments or the half-filled circle below Layers and choose Brightness/Contrast. Layer → New Adjustment Layer also opens a setup dialog. Edit the values in Properties. These projects use one working adjustment at a time. If one is already present, select it to change its settings.</li>'+
  '<li><b>Reorder.</b> Drag the adjustment onto the layer it belongs above, or select the adjustment and use Layer → Arrange.</li>'+
- '<li><b>Clip.</b> Right-click the adjustment and choose Create Clipping Mask. You can also hold Alt or Option and click the line below it.</li>'+
- '<li><b>Finish.</b> Choose Check work for an exercise. For a project, choose Check editability, answer the question, then identify every change. Poster saves are simulated.</li></ol>'+
+ '<li><b>Clip.</b> Select the adjustment, then choose Layer → Create Clipping Mask. Or right-click the row and choose Create Clipping Mask. Or hold Alt (Mac Option) and click the boundary below the adjustment.</li>'+
+ '<li><b>Finish.</b> Choose Check work during practice. In the client project, follow the four briefs and submit the comparison. Poster handoffs are simulated.</li></ol>'+
  '<h3>Inspect the artwork</h3><p>Zoom (Z) enlarges a detail. Alt-click or Option-click to zoom out. Drag with Hand (H) or hold Space to pan. Use the Eyedropper (I) to compare colors. Double-click Hand to fit the artwork.</p>'+
  '<p>Right-click a layer, select its menu button, or use Shift+F10. Window reopens closed panels. Save & resume lets you move between computers.</p>'+
  '<div class="modal-actions">'+button('close','Back to lesson')+'</div>');
@@ -1977,7 +2480,7 @@ let pendingLoad;
 $('importProgress').addEventListener('change',async event=>{
  const f=event.target.files[0];if(!f)return;
  try{
-   if(f.size>180000)throw Error();
+   if(f.size>5000000)throw Error();
    const raw=upgrade(JSON.parse(await f.text()));
    if(!validState(raw))throw Error();
    pendingLoad=raw;
@@ -1987,7 +2490,7 @@ $('importProgress').addEventListener('change',async event=>{
  }finally{event.target.value=''}
 });
 function startSession(next,fresh=false){
- stopLesson();modal.close();data=next;pendingLoad=null;
+ stopLesson();modal.close();data=next;pendingLoad=null;configureClient();
  Object.keys(projects).forEach(clearHistory);resetDesktop();
  if(fresh){remember();welcome();announce('Fresh session ready')}
  else{go(data.page);announce('Session loaded')}
@@ -2004,6 +2507,12 @@ document.addEventListener('input',event=>{
 document.addEventListener('change',event=>{
  const el=event.target;
  if(el.dataset.valueKey){changeValue(el,true);return}
+ if(el.name==='survey'){
+   const x=data.assess[data.page===0?'pre':'post'];
+   if(!x.done){x.a[x.pos]=Number(el.value);remember()}return;
+ }
+ if(el.name==='protected'){data.client.protected=Array.from(modal.querySelectorAll('[name=protected]:checked'),e=>e.value);remember();return}
+ if(el.name==='handoff'){data.client.format=el.value;$('handoffNote').textContent='';remember();return}
  if(el.name==='format'&&$('formatError'))$('formatError').textContent='';
  if(el.name==='prediction'&&data.page===1){
    data.walk.choice=Number(el.value);data.walk.error=false;$('walkNote').hidden=true;remember();highlight();return;
@@ -2026,6 +2535,7 @@ document.addEventListener('change',event=>{
 document.addEventListener('click',event=>{
  const el=event.target.closest('button[data-do]');if(!el||el.disabled)return;
  const a=el.dataset.do;
+ if(extensionAction(a,el))return;
  if(modal.open&&(a==='edit'||a==='compareRetry'))modal.close();
  switch(a){
   case 'go':go(Number(el.dataset.page));break;
@@ -2035,7 +2545,7 @@ document.addEventListener('click',event=>{
     data[el.dataset.key]=Number(el.dataset.value);remember();
     el.parentNode.querySelectorAll('[data-do=rating]').forEach(b=>b.setAttribute('aria-pressed',b===el));
     announce('Confidence rating saved');
-    if(data.page===5&&data.pre){show();main.querySelector('.optional').open=true;main.querySelector('.rating[aria-pressed=true]').focus({preventScroll:true})}
+    
     break;
   case 'begin':go(data.page);break;
   case 'preview':preview(el.getAttribute('aria-pressed')!=='true');break;
@@ -2132,7 +2642,7 @@ function renderCheck(){
  }else if(a.mode==='watch'){
    body=chip+'<h2>'+s.question+'</h2><p>'+['Watch what happens when the adjustment eye switches off and on. Then compare the two saved copies.','Watch the two examples, then use the practice sliders to follow a new brief.','At 0:55 the video will pause for a prediction. The study notes stop at the same point.'][i]+'</p>'+
      learningBtn('ask','Go to check','primary wide','','arrow')+
-     '<p class="check-help">Use the silent video or study notes. You can retry each check. Only Jazz Night counts toward your grade.</p>';
+     '<p class="check-help">Use the silent video or study notes. You can retry each check. Only the client project counts toward your grade.</p>';
  }else{
    body=chip+'<h2>'+s.question+'</h2><p>'+s.detail+'</p>';
    if(i===1)body+='<canvas width="624" height="200" role="img" aria-label="Live preview of the microphone grille" id="practiceDetail"></canvas>'+checkRange('b','Brightness',a.b)+checkRange('c','Contrast',a.c);
@@ -2301,7 +2811,7 @@ function readAlong(){
  const i=data.concepts.part,a=currentClip();
  const body=lessonNotes[i].filter(r=>r[0]<timeCap()).map(([tm,heading,note])=>'<section class="transcript-part">'+learningBtn('listen',timeLabel(tm),'time-jump','data-from="'+tm+'" aria-label="Play from '+timeLabel(tm)+'"','play')+'<div><h3>'+heading+'</h3><p>'+note+'</p></div></section>').join('');
  const advance=a.mode==='pass'?learningBtn('next',i===2?'Start Open Mic demo':'Next concept','primary','','arrow'):learningBtn('ask','Go to check','primary','','arrow');
- openDialog('Study notes · '+lessonNames[i],body+(i===2&&a.mode!=='pass'?'<p class="transcript-pause">Answer the prediction at 0:55 to see the remaining example.</p>':'')+'<div class="modal-actions">'+button('close','Back','secondary')+advance+'</div>');
+ openDialog('Study notes · '+lessonNames[i],body+methodGuide(i)+(i===2&&a.mode!=='pass'?'<p class="transcript-pause">Answer the prediction at 0:55 to see the remaining example.</p>':'')+'<div class="modal-actions">'+button('close','Back','secondary')+advance+'</div>');
 }
 
 
@@ -2356,7 +2866,7 @@ async function launch(){
  document.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon));
  try{
   await Promise.all([sprite.decode(),document.fonts.load('700 100px Poster'),document.fonts.load('700 16px "DM Sans"'),document.fonts.load('400 16px "DM Sans"')]);
-  createPlanes();remember();welcome();
+  createPlanes();configureClient();remember();welcome();
  }catch(err){
   main.innerHTML='<div class="card"><h2>Open the complete course file</h2><p>Download the HTML file and open it in a current browser. The poster artwork could not load here.</p></div>';
   console.error(err);
