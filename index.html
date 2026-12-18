@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#232528">
+<meta name="description" content="CurioForge Layer Logic Studio, an independent interactive course on adjustment layers, brightness, contrast, and clipping."><title>Fix the Subject, Not the Background · CurioForge Layer Logic</title>
+<link rel="stylesheet" href="studio.css">
+</head>
+<body>
+<a class="skip" href="#workspace">Skip to instructions</a>
+<header class="studio-mast ps-header">
+ <div class="studio-logo" title="CurioForge Layer Logic Studio"><span class="ps-mark" aria-hidden="true">Ps</span><b>Layer Logic Studio</b><span id="brandPath">Photoshop 2025</span></div>
+ <div class="utility">
+ <span id="saveStatus"></span>
+ <button data-cmd="journey" title="Course sections" aria-label="Course sections"><span data-icon="layers"></span><span>Course sections</span></button>
+ <button data-do="files" title="Save & resume" aria-label="Save & resume"><span data-icon="save"></span><span>Save &amp; resume</span></button>
+ <button data-do="go" data-page="5" title="My results" aria-label="My results"><span data-icon="details"></span><span>My results</span></button>
+ <button data-cmd="reset" id="resetProject" title="Reset project" aria-label="Reset project"><span data-icon="reset"></span><span>Reset project</span></button>
+ <button data-do="rubric" title="Goal & success criteria" aria-label="Goal & success criteria"><span data-icon="target"></span><span>Success criteria</span></button>
+ <button data-cmd="help" title="Workspace guide" aria-label="Workspace guide"><span data-icon="help"></span><span>How to use</span></button>
+ </div>
+</header>
+<nav id="appMenu" aria-label="Application menus"></nav>
+
+<main id="workspace" tabindex="-1"></main>
+<footer class="course-nav"><div id="meter"></div><nav id="lessons" aria-label="Course sections"></nav></footer>
+<div id="menuLayer"></div>
+<dialog id="dialog" aria-labelledby="dialogTitle"></dialog>
+<input type="file" accept=".json,application/json" id="importProgress" hidden>
+<div id="announce" class="sr" role="status" aria-live="polite"></div>
+<div id="notice" role="status" hidden></div>
+<div id="printout"></div>
+<noscript>Open the course in a browser with JavaScript enabled.</noscript>
+<img id="sprites" alt="" hidden src="assets/poster-art.png">
+<script src="studio.js"></script>
+</body></html>
