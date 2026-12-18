@@ -1,5 +1,7 @@
 # CurioForge Layer Logic Studio
 
+[Open the lesson in your browser](https://hrogue143.github.io/WGU_Captstone_2027/)
+
 **Fix the Subject, Not the Background** is a self-paced, approximately 60-minute lesson for students who can find their way around a Photoshop workspace and want practice making independent editing decisions. You can complete the course in a desktop browser without installing Photoshop or signing in.
 
 ## Getting started

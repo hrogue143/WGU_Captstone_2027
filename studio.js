@@ -1763,7 +1763,7 @@ function help(){
 function fileMenu(){
  openDialog('Save & resume','<p>'+(persistent?'This browser saves your work automatically on this device. Anyone using the same browser profile may see the latest session.':'Automatic storage is unavailable here. Download a progress file before you close the lesson.')+'</p><p>Download a copy to move between computers or to keep separate student sessions. Open this lesson, then load the progress file to continue.</p>'+
  '<div class="modal-actions">'+button('export','Save progress file','primary','down')+button('load','Load a file','secondary','folder')+'</div>'+
- '<p class="mini space-top">This course file works offline. Progress is a Layer Logic JSON file for this lesson. It stays on your device.</p>'+
+ '<p class="mini space-top">The JSON file saves your progress. To work without internet, open the separate offline HTML lesson and choose Load a file.</p>'+
  '<div class="modal-actions">'+button('resetCourse','Start a fresh session','danger')+'</div>');
 }
 function downloadProgress(){
@@ -1771,7 +1771,7 @@ function downloadProgress(){
  const a=document.createElement('a');
  a.href=url;a.download='Layer_Logic_Progress_'+new Date().toISOString().slice(0,10)+'.json';
  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
- modal.close();toast('Progress file prepared. Keep it with your course file.');
+ modal.close();toast('Progress file prepared. Use Load a file to resume your work.');
 }
 let pendingLoad;
 $('importProgress').addEventListener('change',async event=>{
